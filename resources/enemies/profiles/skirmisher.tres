@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TargetProfile" format=3]
+[gd_resource type="Resource" script_class="TargetProfile" format=3 uid="uid://dmsqs27fkuhu7"]
 
 [ext_resource type="Script" uid="uid://ex7jfepgvuwg" path="res://scripts/core/enemies/TargetProfile.gd" id="1_profile"]
 [ext_resource type="Script" uid="uid://dclrd2itc1fyn" path="res://scripts/core/enemies/TargetRule.gd" id="1_rule"]
