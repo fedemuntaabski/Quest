@@ -57,7 +57,7 @@ Obras (juego-41): 3-5 por piso; sacan el 17-22 % de la vida enemiga en el piso 1
 | Rescate de prisionero | 8 Comida / 10 Hierro / 15 Saber, +5 por piso | `RoomTypeRule.recruit_costs` |
 | Cura del retrato | 0,15 Comida por punto | `UpgradeConfig.heal_cost_per_hp` |
 | Sala de Descanso | 2 de vida/s, gratis; no con enemigos dentro ni en la extracción | `heal_per_tick`, `heal_food_per_tick` 0 |
-| Vida de la Reliquia | 120 | `FloorConfig.relic_max_hp` |
+| Vida de la Reliquia | las Brasas del grupo (provisorio: 1 cada 4 de daño, entera con 40, cofre 2) | `FloorConfig.relic_*`, `chest_embers` |
 
 ## Umbrales de `test_balance` (50 corridas)
 
@@ -148,3 +148,41 @@ El dueño eligió A+B+C (versión 1.11). En pares sigue 4-5 puntos debajo de la 
 - **No modelado:** enemigos más fuertes de las salas Élite; el Brasero; rompe-torres que tiran Obras; el tiempo de volver a la sala de Descanso.
 - **Catapulta:** −4/−5 en pares tras juego-44; el costo que queda es la investigación (Saber + Scriptorium).
 - **Playtest:** si un jugador lleva al jefe a sus Defensas la mitad de las veces, esquiva la mitad de las Embestidas y vuelve a descansar antes del jefe.
+
+## La Reliquia vive de las Brasas (reliquia-49, variantes sin elegir)
+
+`sweep.gd -- 200` con `data json` y los enemigos ya repartidos (9/8/7); sin los 12 objetos nuevos. «Sola» = `relic_left` 1 y `relic_back_sec` 5. El jugador de referencia guarda 10 Brasas antes de encender (`ember_reserve`) y ahora cobra el bono de Brasas al bajar, que el modelo no contaba. `extraction_burns` false es solo del modelo: el juego todavía no lo tiene.
+
+- A «Suave»: 1 Brasa cada 4 de daño (sin tope por golpe), 30 Brasas = entera, 6 por sala, 2 por cofre, la extracción quita.
+- B «Media»: 1 cada 2, tope 3 por golpe, entera con 40, 7 por sala, 4 por cofre, la extracción quita.
+- C «Dura»: 3 cada 4, tope 4, entera con 50, 8 por sala, 5 por cofre, la extracción no quita.
+- D «Fija»: 1 Brasa por golpe siempre, entera con 40, 8 por sala, 4 por cofre, la extracción no quita.
+
+| Variante | Modo | Grupo | Victoria 1/2/3/4/5 | die_relic 1/3/5 | Brasas al final 1/3/5 |
+|---|---|---|---|---|---|
+| A | acompañada | Normal pares | 100 / 100 / 72 / 68 / 53 | 0 / 0 / 0 | 15.5 / 20.1 / 20.3 |
+| A | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 89 | 0 / 0 / 0 | 15.1 / 19.9 / 20.9 |
+| A | acompañada | Difícil pares | 100 / 100 / 70 / 62 / 33 | 0 / 0 / 0 | 15.3 / 19.8 / 20.4 |
+| A | sola | Normal pares | 97 / 89 / 61 / 10 / 3 | 4 / 3 / 71 | 14.3 / 15.5 / 4.7 |
+| A | sola | Normal de a 4 | 73 / 38 / 28 / 3 / 1 | 28 / 26 / 67 | 9.6 / 10.0 / 4.7 |
+| A | sola | Difícil pares | 92 / 41 / 16 / 3 / 0 | 8 / 43 / 80 | 12.7 / 7.7 / 1.5 |
+| B | acompañada | Normal pares | 100 / 100 / 72 / 68 / 53 | 0 / 0 / 0 | 18.9 / 19.7 / 21.1 |
+| B | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 89 | 0 / 0 / 0 | 18.6 / 19.4 / 21.6 |
+| B | acompañada | Difícil pares | 100 / 100 / 70 / 63 / 34 | 0 / 0 / 0 | 18.1 / 19.6 / 21.1 |
+| B | sola | Normal pares | 71 / 28 / 8 / 1 / 0 | 30 / 61 / 32 | 10.3 / 6.0 / 3.5 |
+| B | sola | Normal de a 4 | 36 / 8 / 3 / 0 / 0 | 64 / 74 / 7 | 5.2 / 3.8 / 0.0 |
+| B | sola | Difícil pares | 28 / 4 / 1 / 0 / 0 | 72 / 77 / 7 | 4.1 / 3.3 / 0.0 |
+| C | acompañada | Normal pares | 100 / 100 / 72 / 69 / 53 | 0 / 0 / 0 | 16.7 / 20.9 / 22.2 |
+| C | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 90 | 0 / 0 / 0 | 16.7 / 21.5 / 22.8 |
+| C | acompañada | Difícil pares | 100 / 100 / 71 / 64 / 34 | 0 / 0 / 0 | 16.8 / 21.1 / 22.1 |
+| C | sola | Normal pares | 46 / 13 / 3 / 0 / 0 | 54 / 75 / 13 | 6.9 / 4.3 / 0.9 |
+| C | sola | Normal de a 4 | 38 / 6 / 1 / 0 / 0 | 62 / 85 / 0 | 5.9 / 2.9 / 0.0 |
+| C | sola | Difícil pares | 19 / 2 / 0 / 0 / 0 | 82 / 77 / 7 | 3.0 / 1.8 / 0.0 |
+| D | acompañada | Normal pares | 100 / 100 / 72 / 69 / 53 | 0 / 0 / 0 | 17.1 / 21.1 / 22.1 |
+| D | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 90 | 0 / 0 / 0 | 19.5 / 21.4 / 22.4 |
+| D | acompañada | Difícil pares | 100 / 100 / 64 / 57 / 29 | 0 / 0 / 0 | 17.2 / 21.1 / 22.0 |
+| D | sola | Normal pares | 98 / 93 / 65 / 37 / 23 | 2 / 2 / 20 | 15.8 / 17.1 / 12.7 |
+| D | sola | Normal de a 4 | 83 / 50 / 40 / 4 / 1 | 18 / 20 / 76 | 12.4 / 12.1 / 4.2 |
+| D | sola | Difícil pares | 94 / 85 / 52 / 20 / 7 | 7 / 5 / 20 | 14.3 / 15.9 / 12.4 |
+
+Antes (1.13, `reliquia49_antes_runs.csv`): acompañada, Normal pares 100/100/70/66/51, de a 4 100/100/100/100/87, Difícil pares 100/100/69/62/31; sola, Normal pares 99/96/63/32/18 y Difícil pares 90/66/29/8/2. **Falta:** que el dueño elija, y la tabla de después. El modelo tira los tipos por peso del grupo del piso y el juego por `raider_ratio` (5 a 60 % de saqueadores): con `"role_ratio": true` se mide como el juego (sin medir todavía).

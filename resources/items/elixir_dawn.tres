@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/elixir_dawn.png" id="1_78evt"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_ablu3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4y51w"]
+atlas = ExtResource("1_78evt")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_ablu3")
+id = "elixir_dawn"
+display_name = "Elixir del alba"
+description = "Sabe a miel y a mañana."
+icon = SubResource("AtlasTexture_4y51w")
+slot = 2
+rarity = 2
+stackable = true
+max_stack = 3
+consumable_effect = 1
+effect_value = 20.0
+use_cooldown = 12.0

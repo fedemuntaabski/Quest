@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## session/reliquia-49 (en curso)
+- La Reliquia vive de las Brasas del grupo: cada golpe que recibe quita Brasas y, si un golpe se lleva la última, se pierde. Encender salas nunca gasta la última. Los cofres dan Brasas. (Números provisorios.)
+- Los pasillos que no llevaban a ninguna parte ya no aparecen: la puerta de un lazo se ve y se abre cuando sus dos salas están descubiertas.
+- Cada espacio de equipo vacío muestra el ícono y el color de su tipo; en la Mochila, lo que el héroe no puede llevar se ve apagado y dice por qué.
+- El Bestiario es uno solo para las cuatro ranuras, dice a qué va cada enemigo y tiene una pestaña Objetos.
+- Más variedad de objetivos: 7 tipos de enemigo van a la Reliquia y 8 a las Obras.
+- 12 objetos nuevos, con arma, armadura y talismán propios para el Ballestero y la Clériga. Versión 1.14: en co-op los dos tienen que tener la misma.
+
 ## session/heroes-48
 - El Ballestero y la Clériga aguantan más y el Ballestero dispara más rápido; la Luz Sanadora cura 6 (antes 8).
 - Los enemigos que atacan una Obra caminan hasta ella antes de golpearla.

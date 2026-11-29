@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/tonic_war.png" id="1_o4573"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_olfxd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bb20k"]
+atlas = ExtResource("1_o4573")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_olfxd")
+id = "tonic_war"
+display_name = "Tónico de guerra"
+description = "Lo beben los que van primero."
+icon = SubResource("AtlasTexture_bb20k")
+slot = 2
+rarity = 1
+stackable = true
+max_stack = 5
+consumable_effect = 2
+effect_value = 0.25
+effect_duration = 20.0
+use_cooldown = 20.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/habit_blessed.png" id="1_te7es"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_rnl88"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r62md"]
+atlas = ExtResource("1_te7es")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_rnl88")
+id = "habit_blessed"
+display_name = "Hábito bendito"
+description = "Lino blanco con una cruz de hilo de oro."
+icon = SubResource("AtlasTexture_r62md")
+slot = 1
+rarity = 2
+modifiers = {
+"armor": 1,
+"hp": 6
+}
+allowed_heroes = Array[String](["cleric"])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/symbol_sun.png" id="1_ig3y7"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_7ouff"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12d4d"]
+atlas = ExtResource("1_ig3y7")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_7ouff")
+id = "symbol_sun"
+display_name = "Símbolo del sol"
+description = "Tibio aun en la cripta más honda."
+icon = SubResource("AtlasTexture_12d4d")
+slot = 3
+rarity = 2
+modifiers = {
+"attack_damage": 1,
+"hp": 6
+}
+allowed_heroes = Array[String](["cleric"])

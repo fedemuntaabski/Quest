@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/axe_orc.png" id="1_4ohf4"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_d6d7n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdoj1"]
+atlas = ExtResource("1_4ohf4")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_d6d7n")
+id = "axe_orc"
+display_name = "Hacha orca"
+description = "Pesa como un pecado: golpea tarde y hondo."
+icon = SubResource("AtlasTexture_rdoj1")
+rarity = 2
+modifiers = {
+"attack_damage": 5,
+"attack_interval": 0.1
+}

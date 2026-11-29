@@ -79,7 +79,7 @@ class_name FloorConfig
 
 @export_group("Relic")
 ## reliquia-49: the Relic's life is the party's Brasas. Brasas that make it whole (cracks and bar).
-@export var relic_full_embers: int = 30
+@export var relic_full_embers: int = 40
 ## Brasas a hit takes per point of damage_vs_relic (after floor and type multipliers), at least 1.
 @export var relic_embers_per_damage: float = 0.25
 ## Cap of Brasas per hit (0 = none).

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/amulet_fang.png" id="1_gh4fw"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_uqsj1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ux60f"]
+atlas = ExtResource("1_gh4fw")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_uqsj1")
+id = "amulet_fang"
+display_name = "Amuleto de colmillo"
+description = "Un colmillo de lobo mayor en un cordel gastado."
+icon = SubResource("AtlasTexture_ux60f")
+slot = 3
+rarity = 1
+modifiers = {
+"attack_damage": 1
+}

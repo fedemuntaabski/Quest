@@ -6,6 +6,8 @@
 
 Árbol determinista sobre una grilla de slots (`SLOT_PITCH` 9, salas ≤7×7, inicio 5×5) → `add_loops` → `assign_room_types` → `add_secret_room` → `assign_shapes`; cada post-paso con su propio RNG salado. Formas = `RoomData.corner_cuts`: la fila/columna central y el bloque central nunca se cortan (`shape_ok`).
 
+**Lazos y Secreta (reliquia-49):** la puerta de un lazo aparece y se abre solo con sus dos salas descubiertas, y la de una Secreta cuando su grupo se abre solo (`RoomManager.door_discovered`, también en `PlayerActionController.door_block_reason`). Mientras tanto, donde el pasillo toca una sala visible se dibuja muro (`MapTileRenderer._plan_mouths` / `open_mouth`). Antes se podía abrir un lazo hacia una sala sin descubrir (pasillo sin salida ni puerta: 1644 casos en 200 semillas × 5 pisos) y quedaba un hueco en el muro (6413). Test: `test_pasillos`.
+
 ## Qué define cada cosa
 | Qué | Dónde |
 |---|---|

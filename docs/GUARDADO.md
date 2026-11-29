@@ -7,3 +7,6 @@ Sobre audio-18. Solo offline, se guarda el inicio de cada piso desde el 2. Sin c
 - **Borrado:** `Main2d.finish_run` (derrota, victoria final, host perdido) y `Main.start_gameplay` de una partida nueva offline que no es tutorial. La confirmación de salida de la pausa (`PauseMenu.exit_message()`) dice que se pierde el piso y se retoma desde su inicio; online, que el co-op no guarda. `NetworkModeSelect` muestra `COOP_NO_SAVE`.
 - **Formato:** `SAVE_VERSION` 3; `migrate()` v2 -> v3 borra un `[run]` suelto.
 - **Tests:** `test_run_save` (juega el piso 1 de verdad sobre `Main`, menú -> Continuar, compara héroes/niveles/perk/equipo/mochila/recursos/investigación/estadísticas/dificultad/semilla del mapa; derrota y partida nueva borran; el Tutorial nunca guarda; migración de ranura v2). `test_audio_net`: ahora elige una puerta a una sala donde pueden aparecer enemigos (fallaba según la semilla, también antes de esta sesión).
+
+## Bestiario y objetos globales (reliquia-49)
+`BestiaryService` guarda en `user://bestiario.cfg` (SafeConfig) lo visto, lo derrotado y los objetos encontrados, para las cuatro ranuras. Al cargar suma una vez por ranura la sección `[bestiary]` vieja (`[meta] merged_slots`); esa sección queda en el archivo de la ranura. Borrar una ranura no borra el Bestiario. Con `--script` no se guarda (`persist` false). Test: `test_bestiario_global`.

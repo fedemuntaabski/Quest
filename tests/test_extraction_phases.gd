@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_extraction_phases.gd
 
 const MAIN2D_PATH := "res://scenes/Main2d.tscn"
-const IMP := "res://resources/enemies/imp.tres"  # assassin profile
+const IMP := "res://resources/enemies/tc_wolf.tres"  # assassin profile
 
 var failures: Array[String] = []
 

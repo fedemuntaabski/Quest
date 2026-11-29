@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/ration.png" id="1_wviyk"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_afw3b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2rlw2"]
+atlas = ExtResource("1_wviyk")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_afw3b")
+id = "ration"
+display_name = "Ración de viaje"
+description = "Pan duro de dos hornadas. Alcanza para seguir."
+icon = SubResource("AtlasTexture_2rlw2")
+slot = 2
+stackable = true
+max_stack = 5
+consumable_effect = 1
+effect_value = 6.0
+use_cooldown = 5.0
