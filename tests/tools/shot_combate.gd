@@ -39,8 +39,7 @@ func _initialize() -> void:
 	var start: String = main2d.room_manager.get_start_zone_id()
 	for id in ["warrior", "mage"]:
 		main2d.recruit_hero(id, start)
-	main2d.relic.max_hp = 100000
-	main2d.relic.current_hp = 100000
+	main2d.relic.immune = true
 	for hero: Player in main2d.heroes:
 		hero.stats.max_hp = 400
 		hero.stats.current_hp = 400

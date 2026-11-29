@@ -29,6 +29,20 @@ func tier() -> Tier:
 	return Tier.SEEN if seen_count > 0 else Tier.UNKNOWN
 
 
+## reliquia-49: another slot's record of the same enemy: counts add up, floors keep the extremes.
+func merge(other: BestiaryEntry) -> void:
+	seen_count += other.seen_count
+	kill_count += other.kill_count
+	first_seen_floor = _first(first_seen_floor, other.first_seen_floor)
+	first_kill_floor = _first(first_kill_floor, other.first_kill_floor)
+	max_floor_seen = maxi(max_floor_seen, other.max_floor_seen)
+
+
+## 0 = never.
+static func _first(a: int, b: int) -> int:
+	return mini(a, b) if a > 0 and b > 0 else maxi(a, b)
+
+
 func to_dict() -> Dictionary:
 	return {
 		"seen": seen_count, "kills": kill_count,

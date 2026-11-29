@@ -6,11 +6,11 @@ const CharacterDatabase = preload("res://scripts/core/stats/CharacterDatabase.gd
 ## SaveManager — Autoload singleton
 ## Responsibilities:
 ## - Persist per-slot data to `user://slot_<id>.cfg`: base HP, selected hero,
-##   playtime, flags and (session impl-6) the bestiary, the only progress that
-##   outlives a run.
+##   playtime and flags. The bestiary lives in BestiaryService's own file since
+##   reliquia-49 (an older slot keeps its [bestiary] section, merged once).
 ## - Slot management (load/save/delete).
 ## save_game() starts from the slot's existing file and overwrites its keys, so
-## a section it does not own (a bestiary of a slot that was never loaded) survives.
+## a section it does not own (an old [bestiary]) survives.
 
 const SAVE_PATH_TEMPLATE := "user://slot_%d.cfg"
 const SAVE_SECTION := "save_data"
@@ -27,7 +27,7 @@ signal save_corrupted(slot: int, restored: bool)
 var current_slot: int = 1
 ## SafeConfig.Status of the last read_slot() (tests and the slot menu read it).
 var last_load_status: int = SafeConfig.Status.OK
-## True once load_game() ran: autosaves (bestiary) only write after a slot was picked.
+## True once load_game() ran: the run and the records only write after a slot was picked.
 var slot_loaded: bool = false
 var first_time_player: bool = true
 
@@ -114,10 +114,6 @@ func save_game(slot: int = current_slot) -> void:
 	cfg.set_value(SAVE_SECTION, "saved_at_unix", Time.get_unix_time_from_system())
 	cfg.set_value(SAVE_SECTION, "playtime_seconds", playtime_seconds)
 
-	var bestiary := ManagerLocator.get_bestiary()
-	if bestiary and bestiary.slot == slot:
-		bestiary.write_to(cfg)
-
 	if _write(cfg, slot) == OK:
 		QuestLogger.info(QuestLogger.Category.SAVE, "Saved successfully to slot %d." % slot)
 
@@ -129,10 +125,6 @@ func load_game(slot: int = current_slot) -> void:
 	var err := OK if last_load_status in [SafeConfig.Status.OK, SafeConfig.Status.RESTORED] else ERR_FILE_NOT_FOUND
 
 	var player_stats_autoload = ManagerLocator.get_player_stats()
-	var bestiary := ManagerLocator.get_bestiary()
-	if bestiary:
-		bestiary.reset()
-		bestiary.slot = slot
 
 	if err == OK:
 		QuestLogger.info(QuestLogger.Category.SAVE, "Loaded save from slot %d." % slot)
@@ -140,9 +132,6 @@ func load_game(slot: int = current_slot) -> void:
 		selected_character_id = str(cfg.get_value(SAVE_SECTION, "selected_character_id", CharacterDatabase.get_default_id()))
 		playtime_seconds = float(cfg.get_value(SAVE_SECTION, "playtime_seconds", 0.0))
 		_session_start_msec = Time.get_ticks_msec()
-		if bestiary:
-			bestiary.read_from(cfg)
-
 		if player_stats_autoload:
 			var loaded_base_hp := int(cfg.get_value(SAVE_SECTION, "base_hp", StatBalance.PLAYER_BASE_HP))
 			player_stats_autoload.base_hp = clampi(loaded_base_hp, StatBalance.PLAYER_BASE_HP, StatBalance.PLAYER_MAX_HP)
@@ -261,6 +250,3 @@ func delete_save(slot: int) -> void:
 		QuestLogger.error(QuestLogger.Category.SAVE, "Failed to delete save in slot %d." % slot)
 		return
 	QuestLogger.info(QuestLogger.Category.SAVE, "Deleted save in slot %d." % slot)
-	var bestiary := ManagerLocator.get_bestiary()
-	if bestiary and bestiary.slot == slot:
-		bestiary.reset()

@@ -95,7 +95,7 @@ func _test_migration() -> void:
 	_expect(_save.get_selected_character_id() == "rogue", "v2 hero survives")
 	_expect(is_equal_approx(_save.playtime_seconds, 77.0), "v2 playtime survives")
 	_expect(int(_save.get_records("normal", SLOT).get("best_floor", 0)) == 3, "v2 records survive")
-	_expect(root.get_node("BestiaryService").entries.has("goblin"), "v2 bestiary survives")
+	_expect(migrated.has_section_key("bestiary", "goblin"), "v2 bestiary survives (BestiaryService merges it, test_bestiario_global)")
 	_expect(not _save.has_saved_run(SLOT), "a v2 slot has no run in progress")
 	_save.save_game(SLOT)
 	_expect(not _save.read_slot(SLOT).has_section("run"), "the stray [run] is gone once saved")
@@ -225,8 +225,7 @@ func _tough() -> void:
 		hero.stats.current_hp = HUGE_HP
 	var relic := ManagerLocator.get_relic()
 	if relic:
-		relic.max_hp = HUGE_HP
-		relic.current_hp = HUGE_HP
+		relic.immune = true
 
 
 func _play_floor_1() -> void:

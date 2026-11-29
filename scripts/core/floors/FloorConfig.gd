@@ -78,8 +78,14 @@ class_name FloorConfig
 @export var enemy_pools: Array[EnemyPool] = []
 
 @export_group("Relic")
-## Relic hit points: raiders wear them down, 0 = the usual defeat.
-@export var relic_max_hp: int = 100
+## reliquia-49: the Relic's life is the party's Brasas. Brasas that make it whole (cracks and bar).
+@export var relic_full_embers: int = 30
+## Brasas a hit takes per point of damage_vs_relic (after floor and type multipliers), at least 1.
+@export var relic_embers_per_damage: float = 0.25
+## Cap of Brasas per hit (0 = none).
+@export var relic_max_embers_per_hit: int = 0
+## Brasas in every chest.
+@export var chest_embers: int = 2
 ## Speed of the hero carrying the Relic (0.85 = 15 % slower).
 @export_range(0.1, 1.0) var carrier_speed_mult: float = 0.85
 
@@ -214,6 +220,12 @@ func loot_chance(type: RoomData.RoomType) -> float:
 ## Embers a door that reveals a room pays (DoorRollConfig "Reward").
 func discovery_embers(floor_index: int) -> int:
 	return door_roll.embers_reward(floor_index)
+
+
+## Brasas a hit on the Relic takes (relic_embers_per_damage). `toughness` = difficulty x players.
+func relic_hit_cost(damage: int, toughness: float = 1.0) -> int:
+	var cost := maxi(1, roundi(damage * relic_embers_per_damage / maxf(toughness, 0.01)))
+	return mini(cost, relic_max_embers_per_hit) if relic_max_embers_per_hit > 0 else cost
 
 
 func _steps(floor_index: int) -> int:

@@ -52,12 +52,10 @@ func _test_needs_slot() -> void:
 func _test_records() -> void:
 	_save.load_game(SLOT_A)
 	_save.save_game(SLOT_A)
-	var bestiary := root.get_node("BestiaryService")
-	bestiary.register_seen(load("res://resources/enemies/goblin.tres"), 1)
-	_save.save_game(SLOT_A)
-	var with_bestiary := ConfigFile.new()
-	with_bestiary.load(_save.get_save_path(SLOT_A))
-	_expect(with_bestiary.has_section("bestiary"), "bestiary written before the runs")
+	var old := ConfigFile.new()
+	old.load(_save.get_save_path(SLOT_A))
+	old.set_value("bestiary", "goblin", {"seen": 1, "kills": 0})  # a slot of before reliquia-49
+	old.save(_save.get_save_path(SLOT_A))
 
 	var first: Array[String] = _save.record_run(_run(2, 5, false, 300.0))
 	_expect(first.is_empty(), "first run beats nothing: %s" % [first])

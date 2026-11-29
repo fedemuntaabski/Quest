@@ -14,7 +14,7 @@ extends SceneTree
 ## Epic armor_steel beats the Rare armor_copper (23 HP).
 ##   godot --headless --path . --script res://tests/test_equipo_efectos.gd
 
-const HEROES: Array[String] = ["warrior", "mage", "rogue", "tank"]
+const HEROES: Array[String] = ["warrior", "mage", "rogue", "tank", "ranger", "cleric"]
 const KEYS: Array[String] = ["hp", "attack_damage", "attack_interval", "attack_range", "armor"]
 ## juego-24: flat armor is valued against the floor-3 pool (the middle of the run).
 const ARMOR_FLOOR := 3

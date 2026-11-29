@@ -56,8 +56,7 @@ func _boot(fallback: bool, floor_index: int = 1, with_hud: bool = false) -> Arra
 	for group_id in main2d.door_turn_system.rooms.keys():
 		main2d.door_turn_system.rooms[group_id]["visited"] = true
 	main2d.room_manager.refresh_visibility()
-	main2d.relic.max_hp = 100000  # the defeat is tested on its own
-	main2d.relic.current_hp = 100000
+	main2d.relic.immune = true  # the defeat is tested on its own
 	return [main2d, hud]
 
 
@@ -142,12 +141,15 @@ func _test_raider_route_and_damage() -> void:
 
 	var visited: Array[String] = [spawn]
 	var waited := 0.0
-	while waited < 40.0 and relic.current_hp == relic.max_hp:
+	relic.immune = false
+	var resources := root.get_node("ResourceManager")
+	resources.reset_resources(0, 0, 0, 1000)
+	while waited < 40.0 and resources.get_resource("embers") == 1000:
 		await create_timer(0.05).timeout
 		waited += 0.05
 		if raider.current_zone_id != visited[visited.size() - 1]:
 			visited.append(raider.current_zone_id)
-	_expect(relic.current_hp < relic.max_hp, "raider: never damaged the Reliquia (zone '%s', waited %.1fs)" % [raider.current_zone_id, waited])
+	_expect(resources.get_resource("embers") < 1000, "raider: never damaged the Reliquia (zone '%s', waited %.1fs)" % [raider.current_zone_id, waited])
 	for zone_id in visited:
 		_expect(expected.has(zone_id), "raider: left the shortest route through '%s' (route %s)" % [zone_id, expected])
 	_expect(visited[visited.size() - 1] == rm.get_start_zone_id(), "raider: did not end in the Reliquia's zone")
@@ -222,21 +224,25 @@ func _test_relic_feedback_and_defeat() -> void:
 	var main2d = booted[0]
 	var hud: HUDController = booted[1]
 	var relic: Relic = main2d.relic
-	relic.max_hp = 100
-	relic.current_hp = 100
-	_expect(relic.crack_stage() == 0, "relic: intact at full HP")
+	var resources := root.get_node("ResourceManager")
+	relic.immune = false
+	relic.full_embers = 100
+	resources.reset_resources(0, 0, 0, 100)
+	_expect(relic.crack_stage() == 0, "relic: intact with full_embers")
 	relic.take_damage(25)
+	resources.reset_resources(0, 0, 0, 75)
 	_expect(relic.crack_stage() == 1 and relic.cracks[0].visible and not relic.cracks[1].visible, "relic: first crack at 75%")
 	_expect(relic.under_attack and hud.relic_alert.visible, "relic: HUD alert should show while attacked")
-	relic.take_damage(25)
+	resources.reset_resources(0, 0, 0, 50)
 	_expect(relic.crack_stage() == 2, "relic: second crack at 50%")
-	relic.take_damage(25)
+	resources.reset_resources(0, 0, 0, 1)
 	_expect(relic.crack_stage() == 3, "relic: third crack at 25%")
 	await create_timer(Relic.UNDER_ATTACK_SEC + 0.3).timeout
 	_expect(not relic.under_attack and not hud.relic_alert.visible, "relic: alert should end after the last hit")
-	_expect(not main2d.game_state_manager.is_dead(), "relic: alive at 25 HP")
+	_expect(not main2d.game_state_manager.is_dead(), "relic: alive with 1 Brasa")
 	relic.take_damage(25)
-	_expect(relic.current_hp == 0 and main2d.game_state_manager.is_dead(), "relic: 0 HP must apply the usual defeat")
+	_expect(not relic.is_alive() and main2d.game_state_manager.is_dead(), "relic: a hit on the last Brasa must apply the usual defeat")
+	resources.reset_resources()
 	await _free(main2d, hud)
 
 

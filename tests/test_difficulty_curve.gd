@@ -86,7 +86,7 @@ func _test_floor_manager() -> void:
 			var fm := FloorManager.new()
 			root.add_child(fm)
 			fm.setup(f, 7)
-			values[id] = [fm.enemy_hp_multiplier(), fm.enemy_damage_multiplier(), fm.threat_chance(4), fm.max_enemies(), fm.relic_max_hp()]
+			values[id] = [fm.enemy_hp_multiplier(), fm.enemy_damage_multiplier(), fm.threat_chance(4), fm.max_enemies(), -fm.relic_hit_cost(40)]
 			_expect(is_equal_approx(fm.enemy_hp_multiplier(true), config.theme(f).hp_mult) and is_equal_approx(fm.enemy_damage_multiplier(true), config.theme(f).damage_mult),
 				"floor %d %s: a boss gets the curve only (%.2f / %.2f)" % [f, id, fm.enemy_hp_multiplier(true), fm.enemy_damage_multiplier(true)])
 			if id == "normal":

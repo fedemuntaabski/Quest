@@ -24,6 +24,7 @@ const BASE_YIELD_EMBERS: int = 0
 
 const RESEARCH_CONFIG_PATH := "res://resources/research/research_config.tres"
 const RESEARCH_RESOURCE := "lore"
+const RELIC_RESOURCE := "embers"
 
 var _resources: Dictionary = {"iron": 0, "food": 0, "lore": 0, "embers": 0}
 ## Research (session 10) lives here, not in its own autoload: same lifetime as
@@ -57,12 +58,28 @@ func spend_resource(key: String, amount: int) -> bool:
 		return false
 	if amount <= 0:
 		return true
-	if int(_resources[key]) < amount:
+	if not can_spend(key, amount):
 		return false
 
 	_resources[key] = int(_resources[key]) - amount
 	resource_changed.emit(key, _resources[key], -amount)
 	return true
+
+
+## reliquia-49: the Relic lives off the Brasas, so spending always leaves at least one; only a hit on
+## it (burn_embers) takes the last.
+func can_spend(key: String, amount: int) -> bool:
+	return get_resource(key) >= amount + (1 if key == RELIC_RESOURCE else 0)
+
+
+## A hit on the Relic: takes up to `amount` Brasas, the last one included. Returns how many.
+func burn_embers(amount: int) -> int:
+	if not Net.is_authority():
+		return 0
+	var lost := mini(amount, get_resource(RELIC_RESOURCE))
+	_resources[RELIC_RESOURCE] = get_resource(RELIC_RESOURCE) - lost
+	resource_changed.emit(RELIC_RESOURCE, get_resource(RELIC_RESOURCE), -lost)
+	return lost
 
 
 ## Sum of `yield_amount` from active WorkshopBuildings producing `resource_key`.

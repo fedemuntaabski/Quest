@@ -51,7 +51,7 @@ static func capture(main2d: Node) -> Dictionary:
 		"altars": _keys_where(main2d.altars, func(a: AltarShrine) -> bool: return a.is_used),
 		"recruited": gs.recruited_ids.duplicate() if gs else [],
 		"lost": gs.lost_ids.duplicate() if gs else [],
-		"relic": [relic.current_hp, carrier, relic.drop_zone_id, relic.global_position],
+		"relic": [relic.embers_lost, carrier, relic.drop_zone_id, relic.global_position],
 		"extraction": [int(main2d.extraction_manager.current_phase), main2d.extraction_manager.stage],
 	}
 
@@ -147,9 +147,8 @@ static func _apply_relic(main2d: Node, n: Array) -> void:
 	if n.size() < 4:
 		return
 	var relic: Relic = main2d.relic
-	var hp := int(n[0])
-	if hp < relic.current_hp:
-		relic.take_damage(relic.current_hp - hp)  # flash + cracks; `destroyed` is ignored on clients
+	if int(n[0]) > relic.embers_lost:
+		relic.show_hit(int(n[0]) - relic.embers_lost)  # the Brasas themselves come in "res"
 	var carrier: String = n[1]
 	for hero in ManagerLocator.get_heroes():
 		hero.is_carrying_relic = hero.stats.hero_id == carrier

@@ -158,8 +158,7 @@ func _tough() -> void:
 		hero.stats.current_hp = HUGE_HP
 	var relic := ManagerLocator.get_relic()
 	if relic:
-		relic.max_hp = HUGE_HP
-		relic.current_hp = HUGE_HP
+		relic.immune = true
 
 
 func _fight(sec: float) -> void:

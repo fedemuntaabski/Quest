@@ -371,8 +371,9 @@ func max_enemies() -> int:
 	return config.max_enemies(floor_index) + difficulty.extra_max_enemies + scaling.extra_enemies(players)
 
 
-func relic_max_hp() -> int:
-	return maxi(1, roundi(config.relic_max_hp * difficulty.relic_hp_mult * scaling.relic_hp(players)))
+## Brasas a hit of `damage` on the Relic takes (reliquia-49); a tougher Relic (difficulty, players) loses fewer.
+func relic_hit_cost(damage: int) -> int:
+	return config.relic_hit_cost(damage, difficulty.relic_hp_mult * scaling.relic_hp(players))
 
 
 func carrier_speed_mult() -> float:

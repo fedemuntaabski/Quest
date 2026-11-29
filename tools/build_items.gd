@@ -16,6 +16,11 @@ const E := ItemData.ConsumableEffect
 const HEAVY: Array[String] = ["warrior", "tank"]
 const LIGHT: Array[String] = ["mage", "rogue"]
 const MAGE: Array[String] = ["mage"]
+const RANGER: Array[String] = ["ranger"]
+const CLERIC: Array[String] = ["cleric"]
+const SCOUTS: Array[String] = ["ranger", "rogue"]
+## reliquia-49: un PNG de 16x16 por objeto (tools/libresprite_icons.js), hoja de una celda.
+const P := "res://assets/art/own/items/%s.png"
 
 ## [id, nombre, hoja, columna, fila, slot, rareza, modificadores, descripción, extra]
 ## extra (opcional): allowed_heroes, stackable/max_stack, effect/value/duration/cooldown.
@@ -38,6 +43,18 @@ const ITEMS := [
 	["potion_fury", "Poción de furia", K, 7, 10, S.CONSUMABLE, R.RARE, {}, "Sabe a sangre y a hierro.", {"stackable": true, "max_stack": 5, "effect": E.ATTACK_BUFF_TIMED, "value": 0.5, "duration": 20.0, "cooldown": 25.0}],
 	["book_embers", "Grimorio de brasas", O, 7, 0, S.TALISMAN, R.UNCOMMON, {"attack_damage": 2}, "Las páginas arden sin consumirse.", {"allowed_heroes": MAGE}],
 	["book_tides", "Grimorio de mareas", O, 8, 0, S.TALISMAN, R.RARE, {"attack_interval": -0.3}, "Cada hechizo llega como una ola.", {"allowed_heroes": MAGE}],
+	["crossbow_hunt", "Ballesta de caza", P, 0, 0, S.WEAPON, R.UNCOMMON, {"attack_damage": 2, "attack_range": 20.0}, "Cuerda de tendón: llega donde el ojo alcanza.", {"allowed_heroes": RANGER}],
+	["mace_dawn", "Maza del alba", P, 0, 0, S.WEAPON, R.UNCOMMON, {"attack_damage": 2, "hp": 4}, "Bendecida con la primera luz. Pega fuerte y consuela.", {"allowed_heroes": CLERIC}],
+	["axe_orc", "Hacha orca", P, 0, 0, S.WEAPON, R.RARE, {"attack_damage": 5, "attack_interval": 0.1}, "Pesa como un pecado: golpea tarde y hondo.", {}],
+	["cloak_hunter", "Capa de cazador", P, 0, 0, S.ARMOR, R.UNCOMMON, {"hp": 6, "attack_range": 15.0}, "Verde de musgo y de silencio.", {"allowed_heroes": SCOUTS}],
+	["habit_blessed", "Hábito bendito", P, 0, 0, S.ARMOR, R.RARE, {"hp": 6, "armor": 1}, "Lino blanco con una cruz de hilo de oro.", {"allowed_heroes": CLERIC}],
+	["brigandine", "Brigantina", P, 0, 0, S.ARMOR, R.UNCOMMON, {"hp": 8}, "Placas cosidas bajo el cuero: discreta y firme.", {}],
+	["quiver_bone", "Carcaj de hueso", P, 0, 0, S.TALISMAN, R.UNCOMMON, {"attack_interval": -0.1}, "Las flechas saltan solas a la mano.", {"allowed_heroes": RANGER}],
+	["symbol_sun", "Símbolo del sol", P, 0, 0, S.TALISMAN, R.RARE, {"hp": 6, "attack_damage": 1}, "Tibio aun en la cripta más honda.", {"allowed_heroes": CLERIC}],
+	["amulet_fang", "Amuleto de colmillo", P, 0, 0, S.TALISMAN, R.UNCOMMON, {"attack_damage": 1}, "Un colmillo de lobo mayor en un cordel gastado.", {}],
+	["ration", "Ración de viaje", P, 0, 0, S.CONSUMABLE, R.COMMON, {}, "Pan duro de dos hornadas. Alcanza para seguir.", {"stackable": true, "max_stack": 5, "effect": E.HEAL_HP, "value": 6.0, "cooldown": 5.0}],
+	["elixir_dawn", "Elixir del alba", P, 0, 0, S.CONSUMABLE, R.RARE, {}, "Sabe a miel y a mañana.", {"stackable": true, "max_stack": 3, "effect": E.HEAL_HP, "value": 20.0, "cooldown": 12.0}],
+	["tonic_war", "Tónico de guerra", P, 0, 0, S.CONSUMABLE, R.UNCOMMON, {}, "Lo beben los que van primero.", {"stackable": true, "max_stack": 5, "effect": E.ATTACK_BUFF_TIMED, "value": 0.25, "duration": 20.0, "cooldown": 20.0}],
 ]
 
 
@@ -48,7 +65,7 @@ func _init() -> void:
 		item.id = row[0]
 		item.display_name = row[1]
 		var icon := AtlasTexture.new()
-		icon.atlas = load(row[2])
+		icon.atlas = load(row[2] % row[0] if row[2] == P else row[2])
 		icon.region = Rect2(row[3] * 16, row[4] * 16, 16, 16)
 		item.icon = icon
 		item.slot = row[5]

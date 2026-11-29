@@ -42,8 +42,7 @@ func _live_main2d(floor_index: int, fallback: bool = true) -> Node:
 	main2d.standalone_floor = floor_index
 	root.add_child(main2d)
 	await process_frame
-	main2d.relic.max_hp = 100000
-	main2d.relic.current_hp = 100000
+	main2d.relic.immune = true
 	return main2d
 
 

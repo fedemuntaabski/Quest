@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TargetProfile" format=3]
+
+[ext_resource type="Script" uid="uid://ex7jfepgvuwg" path="res://scripts/core/enemies/TargetProfile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://dclrd2itc1fyn" path="res://scripts/core/enemies/TargetRule.gd" id="1_rule"]
+
+[sub_resource type="Resource" id="rule_0"]
+script = ExtResource("1_rule")
+type = 3
+
+[resource]
+script = ExtResource("1_profile")
+id = &"thief"
+display_name = "Ladrón de brasas"
+description = "Corre hacia la Reliquia sin mirar a nadie: ni los golpes lo distraen."
+rules = Array[ExtResource("1_rule")]([SubResource("rule_0")])
+fallback = 1
