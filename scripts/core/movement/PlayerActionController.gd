@@ -203,9 +203,9 @@ func door_block_reason(door: Door, heroes: Array[Player]) -> String:
 	# and rolls the threat while everything else is frozen.
 	if Engine.time_scale <= 0.0:
 		return "En pausa: no se abren puertas"
-	# A loop door sits at room_a's wall: hidden (and not openable) while room_a
-	# is undiscovered, even if the hero stands in room_b.
-	if not room_manager.is_zone_revealed(door.from_zone_id):
+	# A loop door sits at room_a's wall: hidden (and not openable) until both its
+	# rooms are discovered, whichever one the hero stands in.
+	if not room_manager.door_discovered(door):
 		return "Puerta sin descubrir"
 	if _opener(door, heroes) == null:
 		return "Ningún héroe elegido está junto a la puerta"

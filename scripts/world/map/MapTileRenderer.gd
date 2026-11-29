@@ -41,6 +41,7 @@ const DIRS8: Array[Vector2i] = [
 
 var _plan: Dictionary = {}
 var _shown: Dictionary = {}  # zone_id -> true
+var _open_mouths: Dictionary = {}  # "corridor@room" -> true (reliquia-49)
 
 
 func _ready() -> void:
@@ -50,6 +51,7 @@ func _ready() -> void:
 func build(layout: MapLayout, config: MapVisualConfig) -> void:
 	_plan = build_plan(layout, config)
 	_shown.clear()
+	_open_mouths.clear()
 	for layer in [floor_layer, walls_layer, features_layer, decor_layer]:
 		layer.clear()
 
@@ -71,12 +73,45 @@ func show_zone(zone_id: String) -> void:
 	_paint(features_layer, zone["wall_decor"])
 	_paint(decor_layer, zone["decor"])
 	_paint(floor_layer, zone["under"])
+	for key: String in _plan["mouths"]:
+		var ends := key.split("@")
+		if ends[0] == zone_id:
+			open_mouth(ends[0], ends[1])
+		elif ends[1] == zone_id and not _shown.has(ends[0]) and not _open_mouths.has(key):
+			_paint(walls_layer, _plan["mouths"][key]["walls"])
+			_paint(floor_layer, _plan["mouths"][key]["under"])
 	for segment: Array in zone["occluders"]:
 		var occluder := LightOccluder2D.new()
 		occluder.occluder = OccluderPolygon2D.new()
 		occluder.occluder.closed = false
 		occluder.occluder.polygon = PackedVector2Array([segment[0] * ArtConfig.TILE_SIZE, segment[1] * ArtConfig.TILE_SIZE])
 		add_child(occluder)
+
+
+## reliquia-49: takes down the wall drawn over a hidden corridor's end at `room_id` (its door or the
+## corridor itself is discovered). Idempotent; a corridor with no mouths in the plan does nothing.
+func open_mouth(corridor_id: String, room_id: String) -> void:
+	var key := "%s@%s" % [corridor_id, room_id]
+	if _open_mouths.has(key) or not _plan.get("mouths", {}).has(key):
+		return
+	_open_mouths[key] = true
+	if not _shown.has(room_id):
+		return
+	var mouth: Dictionary = _plan["mouths"][key]
+	for tile: Vector2i in mouth["walls"]:
+		_restore(walls_layer, tile, ["walls"])
+		_restore(floor_layer, tile, ["under", "floor"])
+
+
+## The tile as the shown zones plan it (empty when none does).
+func _restore(layer: TileMapLayer, tile: Vector2i, parts: Array) -> void:
+	for zone_id: String in _shown:
+		for part: String in parts:
+			if _plan["zones"][zone_id][part].has(tile):
+				var v: Vector4i = _plan["zones"][zone_id][part][tile]
+				layer.set_cell(tile, v.x, Vector2i(v.y, v.z), v.w)
+				return
+	layer.erase_cell(tile)
 
 
 func _paint(layer: TileMapLayer, tiles: Dictionary) -> void:
@@ -119,7 +154,56 @@ static func build_plan(layout: MapLayout, config: MapVisualConfig) -> Dictionary
 	for id in order:
 		zones[id]["occluders"] = _plan_occluders(zone_cells[id], floor_cells)
 
-	return {"zones": zones}
+	return {"zones": zones, "mouths": _plan_mouths(layout, floor_tiles, wall_tiles)}
+
+
+## reliquia-49: "corridor@room" -> {"walls", "under"}: the wall drawn where a loop or secret corridor
+## meets a room while neither it nor its door is discovered (an entry corridor shows with its room or
+## has its door there). The three cells of that stretch, planned as if the corridor did not exist.
+static func _plan_mouths(layout: MapLayout, floor_tiles: Dictionary, wall_tiles: Dictionary) -> Dictionary:
+	var mouths: Dictionary = {}
+	var down := Vector2i(0, 1)
+	for corridor in layout.corridors:
+		if not (corridor.is_loop or corridor.is_secret):
+			continue
+		var is_floor := func(tile: Vector2i) -> bool: return floor_tiles.get(tile, corridor.id) != corridor.id
+		var is_wall := func(tile: Vector2i) -> bool: return wall_tiles.has(tile) or floor_tiles.get(tile, "") == corridor.id
+		for room_id: String in [corridor.room_a, corridor.room_b]:
+			var room := layout.get_room(room_id)
+			var mouth := {"walls": {}, "under": {}}
+			for cell in _rect_cells(corridor.get_zone_rect()):
+				for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if not room.has_cell(cell - d):
+						continue
+					var side := Vector2i(d.y, d.x).abs()
+					for step in [-1, 0, 1]:
+						for tx in T:
+							for ty in T:
+								_plan_mouth_tile((cell + side * step) * T + Vector2i(tx, ty), mouth, is_floor, is_wall, down)
+			mouths["%s@%s" % [corridor.id, room_id]] = mouth
+	return mouths
+
+
+## _plan_walls' rule for one tile, without banners nor worn bricks.
+static func _plan_mouth_tile(tile: Vector2i, mouth: Dictionary, is_floor: Callable, is_wall: Callable, down: Vector2i) -> void:
+	if not is_wall.call(tile):
+		return
+	var left := Vector2i.LEFT
+	var right := Vector2i.RIGHT
+	var value := DungeonTiles.tile(DungeonTiles.SRC_FILL, DungeonTiles.WALL_FILL)
+	if is_floor.call(tile + down):
+		var run_left: bool = is_wall.call(tile + left) and is_floor.call(tile + left + down)
+		var run_right: bool = is_wall.call(tile + right) and is_floor.call(tile + right + down)
+		value = DungeonTiles.tile(DungeonTiles.SRC_SHEET, DungeonTiles.WALL_LEFT if not run_left else (DungeonTiles.WALL_RIGHT if not run_right else DungeonTiles.WALL_MID))
+	elif is_wall.call(tile + down) and is_floor.call(tile + down + down):
+		var run_left: bool = is_wall.call(tile + left) and is_floor.call(tile + left + down + down)
+		var run_right: bool = is_wall.call(tile + right) and is_floor.call(tile + right + down + down)
+		value = DungeonTiles.tile(DungeonTiles.SRC_SHEET, DungeonTiles.WALL_TOP_LEFT if not run_left else (DungeonTiles.WALL_TOP_RIGHT if not run_right else DungeonTiles.WALL_TOP_MID))
+		mouth["under"][tile] = DungeonTiles.tile(DungeonTiles.SRC_FILL, DungeonTiles.WALL_FILL)
+	elif is_floor.call(tile - down):
+		value = DungeonTiles.tile(DungeonTiles.SRC_SHEET, DungeonTiles.WALL_TOP_MID, DungeonTiles.ALT_FLIP_V)
+		mouth["under"][tile] = DungeonTiles.tile(DungeonTiles.SRC_FILL, DungeonTiles.WALL_FILL)
+	mouth["walls"][tile] = value
 
 
 static func _add_zone(id: String, cells: Array[Vector2i], order: Array[String], zone_cells: Dictionary, floor_cells: Dictionary) -> void:
