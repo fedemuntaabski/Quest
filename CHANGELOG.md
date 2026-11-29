@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## session/heroes-48
+- El Ballestero y la Clériga aguantan más y el Ballestero dispara más rápido; la Luz Sanadora cura 6 (antes 8).
+- Los enemigos que atacan una Obra caminan hasta ella antes de golpearla.
+- Animaciones de ataque y caída de los 6 héroes redibujadas.
+- La ficha del héroe se lee mejor: letra más grande y más ancha, sin barra de desplazamiento.
+- En co-op todos ven los proyectiles y el giro de las Defensas. Versión 1.13: los dos tienen que tener la misma.
+
 ## session/heroes-47
 - En las peleas los enemigos se reparten entre todos los héroes y cada uno toma un lugar libre a su alrededor, en vez de amontonarse sobre uno solo.
 

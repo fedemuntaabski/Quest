@@ -963,3 +963,20 @@ Barrido `tests/tools/sweep_juego41.gd` (200 corridas; CSV en `docs/balance/juego
 | Difícil | pares | 100 / 100 / 73 / 63 / 32 |
 | Difícil | tríos (co-op 3) | 100 / 100 / 98 / 83 / 30 |
 | Difícil | los 4 (co-op 4) | 100 / 100 / 100 / 96 / 34 |
+
+## Victoria por piso publicada en personajes-46 (reemplazada en heroes-48)
+
+200 corridas, `sweep.gd` con el play por defecto (CSV `docs/balance/personajes46_defecto_runs.csv`). Con 6 héroes los grupos son todos los pares (15), tríos (20) y grupos de 4 (15); «pares 4» = los 6 pares de los 4 héroes de antes, para comparar con la tabla de juego-45 (en `BALANCE_HISTORIA.md`: 0-2 puntos de diferencia). Los pisos 2-4 suman al Calabacero y al Curandero. % de corridas que ganan el piso 1 / 2 / 3 / 4 / 5:
+
+| Dificultad | Grupo | Victoria 1/2/3/4/5 (%) |
+|---|---|---|
+| Normal | pares 4 | 100 / 100 / 73 / 69 / 56 |
+| Normal | pares (15) | 100 / 100 / 63 / 59 / 42 |
+| Normal | tríos (co-op 3) | 100 / 100 / 95 / 88 / 62 |
+| Normal | de a 4 (co-op 4) | 100 / 100 / 100 / 100 / 84 |
+| Difícil | pares 4 | 100 / 100 / 73 / 65 / 34 |
+| Difícil | pares (15) | 100 / 100 / 63 / 56 / 25 |
+| Difícil | tríos (co-op 3) | 100 / 100 / 92 / 77 / 26 |
+| Difícil | de a 4 (co-op 4) | 100 / 100 / 100 / 95 / 38 |
+
+Por héroe (`test_balance`, 50 corridas, grupos de 2 a 4): distancia a la media de victorias en puntos. Normal: Guerrero +3,4, Mago −0,3, Pícaro +1,5, Paladín −0,5, Ballestero −4,3, Clériga +0,2. Difícil: +3,1 / −1,0 / +1,2 / +0,2 / −5,0 / +1,5 (tope 10). Los pares con Ballestero o Clériga ganan menos en los pisos 3-5 (por eso «pares (15)» queda debajo de «pares 4»): ver el próximo /goal.

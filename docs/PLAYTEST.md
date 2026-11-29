@@ -148,4 +148,5 @@ Co-op real, Steam con dos cuentas y mando físico siguen sin probar (`docs/COOP_
 ## personajes-46 (por probar a mano)
 - Jugar con Ballestero y Clériga: ¿la Red de Caza y la Luz Sanadora se sienten útiles? ¿Se leen los cuadros de ataque y caída a velocidad real?
 - Pelea grande en una sala: ¿se ve a todos? (los que persiguen al más cercano todavía se juntan en el centro). Defensas girando al disparar.
+- heroes-48: un enemigo que va a una Obra, ¿se ve bien parado delante de ella o la tapa? En co-op con dos ventanas: proyectiles y giro de Defensas en el cliente.
 - Ficha «Libro abierto» a 720 con el mouse: botones de nivel, curar y mejoras.

@@ -28,6 +28,6 @@ Ver `docs/COOP_PRUEBAS.md` (ENet en una PC, Steam con dos cuentas / AppID 480, l
 - El único camino de entrada es `ManagerLocator.get_net_commands().request(cmd, args)`. Offline ejecuta directo (mismo código); en un cliente manda un RPC al host.
 - `Net.is_authority()` protege cada mutador compartido. Un cliente solo aplica `RunState` (`apply_state`) y los snapshots.
 - Lo que el host no replica:
-  - proyectiles de héroes a distancia en el cliente (solo se ven el impacto y la vida);
+  - la animación de ataque (`lunge`) de héroes y enemigos en el cliente (heroes-48: los proyectiles y el giro de las Defensas sí, eventos `shot` y `aim` de `NetSync`, solo dibujo);
   - cooldown de consumibles en el cliente;
   - héroes perdidos al reconectar (se crean y después el estado los corrige).
