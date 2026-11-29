@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_extraction_phases.gd
 
 const MAIN2D_PATH := "res://scenes/Main2d.tscn"
-const IMP := "res://resources/enemies/imp.tres"  # assassin profile
+const IMP := "res://resources/enemies/tc_wolf.tres"  # assassin profile
 
 var failures: Array[String] = []
 
@@ -55,8 +55,7 @@ func _live_main2d() -> Node:
 	for group_id in main2d.door_turn_system.rooms.keys():
 		main2d.door_turn_system.rooms[group_id]["visited"] = true
 	main2d.room_manager.refresh_visibility()
-	main2d.relic.max_hp = 100000
-	main2d.relic.current_hp = 100000
+	main2d.relic.immune = true
 	main2d.floor_manager.config = main2d.floor_manager.config.duplicate()
 	main2d.floor_manager.config.run_curve = null  # progresion-10: the curve wins over the array
 	main2d.floor_manager.config.max_enemies_by_floor = PackedInt32Array([999])

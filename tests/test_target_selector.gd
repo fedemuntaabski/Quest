@@ -11,11 +11,11 @@ extends SceneTree
 const MAIN2D_PATH := "res://scenes/Main2d.tscn"
 const FAR := Vector2(9000, 9000)
 const EXPECTED := {
-	"goblin": "siege", "masked_orc": "siege", "orc_warrior": "siege",
-	"skelet": "hunter", "orc_shaman": "hunter", "wogol": "hunter", "necromancer": "hunter", "tc_eyeball": "hunter", "tc_dragon": "hunter",
+	"goblin": "siege", "masked_orc": "siege", "orc_warrior": "siege", "chort": "siege", "wogol": "siege", "imp": "thief", "tc_red_imp": "thief",
+	"skelet": "hunter", "orc_shaman": "hunter", "necromancer": "hunter",
 	"tiny_zombie": "saboteur", "big_zombie": "saboteur", "ogre": "saboteur", "tc_ogre": "saboteur",
-	"tc_fire_skull": "tower_breaker", "big_demon": "tower_breaker",
-	"imp": "assassin", "tc_red_imp": "assassin", "tc_wolf": "assassin", "chort": "assassin", "tc_demon": "assassin",
+	"tc_fire_skull": "tower_breaker", "big_demon": "tower_breaker", "tc_eyeball": "arsonist", "tc_dragon": "arsonist",
+	"tc_wolf": "assassin", "tc_demon": "assassin",
 }
 
 var failures: Array[String] = []
@@ -72,8 +72,7 @@ func _boot() -> Node:
 	for group_id in main2d.door_turn_system.rooms.keys():
 		main2d.door_turn_system.rooms[group_id]["visited"] = true
 	main2d.room_manager.refresh_visibility()
-	main2d.relic.max_hp = 100000
-	main2d.relic.current_hp = 100000
+	main2d.relic.immune = true
 	for hero in main2d.heroes:
 		_place(hero, main2d.room_manager.get_start_zone_id(), FAR)
 	return main2d
@@ -160,7 +159,7 @@ func _test_rules() -> void:
 	_expect(saboteur.selector.select(rm).type == TargetRule.Type.HERO_NEAREST, "saboteur: then heroes")
 
 	# Assassin: carrier anywhere > weakest in sight > nearest.
-	var assassin := _enemy(main2d, "imp", home)
+	var assassin := _enemy(main2d, "tc_wolf", home)
 	_place(hero, home, rm.get_center(home) + Vector2(60, 0))
 	_place(other, home, rm.get_center(home) + Vector2(20, 0))
 	hero.stats.current_hp = hero.stats.max_hp

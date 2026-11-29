@@ -183,7 +183,7 @@ func _cmd_toggle_light(_sender: int, args: Dictionary) -> String:
 		return RoomZone.ALWAYS_LIT_REASON
 	if not zone.is_lit:
 		var rm := ManagerLocator.get_resource_manager()
-		if rm.get_resource("embers") < zone.next_light_cost():
+		if not rm.can_spend("embers", zone.next_light_cost()):
 			return "Brasas insuficientes"
 	zone.toggle_light()
 	return ""

@@ -158,7 +158,8 @@ func _check_all_down(main2d: Node) -> void:
 
 func _check_relic_defeat(main2d: Node) -> void:
 	var relic: Relic = main2d.relic
-	relic.take_damage(relic.max_hp * 2)
+	root.get_node("ResourceManager").reset_resources(0, 0, 0, 1)
+	relic.take_damage(1)
 	_expect(main2d.game_state_manager.current_state == GameStateManager.State.DEAD, "Reliquia destroyed -> defeat with heroes alive")
 
 

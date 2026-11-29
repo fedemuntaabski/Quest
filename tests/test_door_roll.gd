@@ -198,7 +198,7 @@ func _test_light_cost(label: String, main2d: Node, resources: Node) -> void:
 	_expect(resources.get_resource("embers") - before_refund == expected[1], "%s: refund %d, want %d" % [label, resources.get_resource("embers") - before_refund, expected[1]])
 	_expect(rooms[1].next_light_cost() == RoomZone.LIGHT_COST + 2 * step, "%s: cost after a refund is %d" % [label, rooms[1].next_light_cost()])
 	var cheap: int = resources.get_resource("embers")
-	resources.spend_resource("embers", cheap)
+	resources.burn_embers(cheap)  # reliquia-49: spending never takes the last one
 	rooms[1].try_light_up()
 	_expect(not rooms[1].is_lit, "%s: lit a room without embers" % label)
 	var icon := rooms[1].get_node_or_null("LightIcon") as Node2D

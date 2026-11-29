@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/brigandine.png" id="1_8wuxm"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_t0ew0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mdk1"]
+atlas = ExtResource("1_8wuxm")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_t0ew0")
+id = "brigandine"
+display_name = "Brigantina"
+description = "Placas cosidas bajo el cuero: discreta y firme."
+icon = SubResource("AtlasTexture_2mdk1")
+slot = 1
+rarity = 1
+modifiers = {
+"hp": 8
+}

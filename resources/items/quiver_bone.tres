@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/quiver_bone.png" id="1_mkics"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_4xyh3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a1u7j"]
+atlas = ExtResource("1_mkics")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_4xyh3")
+id = "quiver_bone"
+display_name = "Carcaj de hueso"
+description = "Las flechas saltan solas a la mano."
+icon = SubResource("AtlasTexture_a1u7j")
+slot = 3
+rarity = 1
+modifiers = {
+"attack_interval": -0.1
+}
+allowed_heroes = Array[String](["ranger"])

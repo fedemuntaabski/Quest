@@ -3,7 +3,7 @@ extends SceneTree
 ## Session impl-6, fase 4: bestiary.
 ##   - tiers (seen -> killed -> mastered) and the unlock signal, once per tier
 ##   - kills count only for deaths by damage, never for a node freed (floor change)
-##   - ConfigFile round trip, unknown ids ignored, two slots independent, legacy keys dropped
+##   - ConfigFile round trip, unknown ids ignored, an old slot keeps its section, legacy keys dropped
 ##   - detail text unlocks by tier; 24 types in bestiary_order (22 enemies + 2 bosses; personajes-46 +2)
 ##   - PauseMenu opens/closes the panel (Main2d complete), Esc closes only the panel
 ##   godot --headless --path . --script res://tests/test_bestiary.gd
@@ -104,46 +104,32 @@ func _test_detail_text() -> void:
 	_expect(mastered.contains("Daño a obras") and mastered.contains("Rol:") and mastered.contains(skelet.lore), "MASTERED shows everything")
 
 
-## Saves of two slots stay apart; legacy keys are dropped; autosave once a slot is loaded.
+## reliquia-49: the slots no longer carry the bestiary (test_bestiario_global has the shared save); an
+## old slot keeps its section and drops the legacy keys.
 func _test_slots() -> void:
 	for slot in [SLOT_A, SLOT_B]:
 		_save.delete_save(slot)
 	var old := ConfigFile.new()
 	old.set_value("save_data", "run_cycle", 4)
 	old.set_value("save_data", "post_victory_popup_pending", true)
+	old.set_value("bestiary", "goblin", {"seen": 1, "kills": 1})
 	old.save(_save.get_save_path(SLOT_A))
-
 	_svc.reset()
-	_svc.slot = SLOT_A
-	_svc.register_kill(_type("goblin"), 1)
+	_svc.register_kill(_type("skelet"), 1)
+	_save.load_game(SLOT_A)
 	_save.save_game(SLOT_A)
 	var cfg := ConfigFile.new()
 	cfg.load(_save.get_save_path(SLOT_A))
 	_expect(not cfg.has_section_key("save_data", "run_cycle") and not cfg.has_section_key("save_data", "post_victory_popup_pending"), "legacy keys dropped on save")
-	_expect(cfg.has_section_key("bestiary", "goblin"), "bestiary written into slot A")
-
-	# A slot that is not the loaded one is never overwritten with this slot's entries.
-	_save.save_game(SLOT_B)
-	cfg = ConfigFile.new()
-	cfg.load(_save.get_save_path(SLOT_B))
-	_expect(not cfg.has_section_key("bestiary", "goblin"), "slot B must not receive slot A's bestiary")
-
+	_expect(cfg.has_section_key("bestiary", "goblin") and not cfg.has_section_key("bestiary", "skelet"), "the old section is kept as it was")
 	_save.load_game(SLOT_B)
-	_expect(_svc.unlocked_count() == 0 and _svc.slot == SLOT_B, "slot B starts empty")
-	_save.load_game(SLOT_A)
-	_expect(_svc.get_tier("goblin") == BestiaryEntry.Tier.KILLED, "slot A keeps its progress")
-	_svc.register_seen(_type("skelet"), 2)
-	await process_frame
-	await process_frame
-	cfg = ConfigFile.new()
-	cfg.load(_save.get_save_path(SLOT_A))
-	_expect(cfg.has_section_key("bestiary", "skelet"), "autosave after a change once a slot is loaded")
-
+	_expect(_svc.get_tier("skelet") == BestiaryEntry.Tier.KILLED, "picking another slot keeps the bestiary")
 	_save.slot_loaded = false
 	_save.current_slot = 1
 	for slot in [SLOT_A, SLOT_B]:
 		_save.delete_save(slot)
 	_svc.reset()
+	await process_frame
 
 
 func _boot() -> Node:

@@ -623,9 +623,21 @@ func refresh_visibility() -> void:
 func refresh_door_visibility() -> void:
 	for group_id in _doors_by_group.keys():
 		var door: Door = _doors_by_group[group_id]
-		var from_visible := is_zone_visible(door.from_zone_id) if door.from_zone_id != "" else true
-		door.visible = from_visible and (not door.is_secret or is_group_revealed(group_id))
+		door.visible = door_discovered(door)
 		door.set_leaf(door.is_opened())
+		if door.visible and tile_renderer:  # the wall that hid a loop's door gives way to it
+			tile_renderer.open_mouth(door.door_id, door.from_zone_id)
+
+
+## The door shows and may be opened: its room is discovered and, for a loop corridor (it reveals no
+## room), the far one too, or it would end at a wall of fog with no door (reliquia-49). A secret one
+## only once its group opened by itself.
+func door_discovered(door: Door) -> bool:
+	if door.from_zone_id != "" and not is_zone_visible(door.from_zone_id):
+		return false
+	if door.is_secret:
+		return is_group_revealed(door.target_room_id)
+	return is_group_revealed(door.target_room_id) or get_room_zone_id_in_group(door.target_room_id) != "" or is_zone_visible(door.room_b_id)
 
 
 ## Dev check: fog tiles and RoomZone display must agree with is_zone_visible

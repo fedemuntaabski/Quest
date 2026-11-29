@@ -4,7 +4,7 @@ class_name HUDController
 const TOOLTIP_IRON := "Hierro: Se utiliza para construir obras en las salas."
 const TOOLTIP_FOOD := "Comida: Se utiliza para subir de nivel a los héroes (clic derecho en su retrato)."
 const TOOLTIP_LORE := "Saber: Se gasta en investigaciones (botón Investigar), en rescatar prisioneros y, si falta Comida, en subir de nivel (2 de Saber por cada Comida)."
-const TOOLTIP_EMBERS := "Brasas: Se utilizan para iluminar salas oscuras y evitar la aparición de enemigos."
+const TOOLTIP_EMBERS := "Brasas: Se utilizan para iluminar salas oscuras y evitar la aparición de enemigos. Son también la vida de la Reliquia: cada golpe que recibe quita Brasas y, si un golpe se lleva la última, se pierde. Encender salas nunca gasta la última."
 
 const _STAT_BAR_PATH := "Control/BottomBar/BottomRow/ResourcePanel/MarginContainer/StatPanelUI"
 const _BUILD_BUTTONS_PATH := "Control/BottomBar/BottomRow/BuildPanel/MarginContainer/BuildButtons"
@@ -317,6 +317,7 @@ func set_relic_alert(active: bool) -> void:
 		return
 	relic_alert.modulate.a = 1.0
 	show_caption("Alerta: la Reliquia está bajo ataque")
+	show_help("reliquia")
 	if Accessibility.reduce_flashes:
 		return  # steady border, no blinking
 	_alert_tween = create_tween().set_loops().set_ignore_time_scale()

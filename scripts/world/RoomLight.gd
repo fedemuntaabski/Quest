@@ -162,7 +162,7 @@ func refresh_affordable() -> void:
 
 func _on_resource_changed(key: String, amount: int, _delta: int) -> void:
 	if key == "embers":
-		_afford_outline.visible = not _lit and amount >= (_zone.next_light_cost() if _zone else RoomZone.get_light_cost())
+		_afford_outline.visible = not _lit and amount > (_zone.next_light_cost() if _zone else RoomZone.get_light_cost())
 
 
 func _start_danger_pulse() -> void:

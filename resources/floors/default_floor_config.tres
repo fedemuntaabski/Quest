@@ -85,6 +85,5 @@ room_types = Array[ExtResource("2_room_type_rule")]([SubResource("RoomTypeRule_r
 enemy_hp_growth = 0.15
 enemy_damage_growth = 0.1
 enemy_pools = Array[ExtResource("1_7csa3")]([ExtResource("2_j5m1i"), ExtResource("3_kvag3"), ExtResource("4_533ib"), ExtResource("5_erun4"), ExtResource("6_41g3f")])
-relic_max_hp = 120
 max_enemies_by_floor = null
 raider_ratio_by_floor = null

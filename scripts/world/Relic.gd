@@ -7,10 +7,11 @@ class_name Relic
 ## extraction kick-off.
 
 signal relic_clicked(relic: Relic)
+## reliquia-49: its life = the party's Brasas (ResourceManager).
 signal hp_changed(current: int, maximum: int)
 ## true on a hit, false UNDER_ATTACK_SEC after the last one (HUD alert).
 signal under_attack_changed(active: bool)
-## HP reached 0: Main2d applies the usual defeat.
+## A hit took the last Brasa: Main2d applies the usual defeat.
 signal destroyed
 ## It fell with its carrier (true) or a hero took it (false): marker, HUD, minimap.
 signal drop_changed(dropped: bool)
@@ -18,7 +19,7 @@ signal drop_changed(dropped: bool)
 const FLASH_SHADER := preload("res://resources/shaders/white_flash.gdshader")
 const FLASH_SEC := 0.15
 const UNDER_ATTACK_SEC := 1.5
-## Crack i shows once HP <= CRACK_THRESHOLDS[i] of max (local px polylines).
+## Crack i shows once the Brasas <= CRACK_THRESHOLDS[i] of full_embers (local px polylines).
 const CRACK_THRESHOLDS := [0.75, 0.5, 0.25]
 const UNSHADED: Material = preload("res://resources/maps/unshaded_material.tres")
 const DROP_MARKER_RADIUS := 34.0
@@ -30,10 +31,16 @@ const CRACK_LINES := [
 	[Vector2(-8, 2), Vector2(-3, 6), Vector2(-6, 13)],
 ]
 
-## Raiders (Enemy.Role RAIDER) wear this down; 0 = the defeat condition.
-@export var max_hp: int = 100
+const BAR_SIZE := Vector2(44, 6)
+const BAR_OFFSET := Vector2(-22, 22)
 
-var current_hp: int = 100
+## Brasas that make it whole: cracks and bar are measured against it (FloorConfig.relic_full_embers).
+var full_embers: int = 30
+## Brasas its hits have burnt this floor (RunState: the client replays the difference).
+var embers_lost: int = 0
+## Tests: hits are felt but cost nothing.
+var immune: bool = false
+var broken: bool = false
 var under_attack: bool = false
 var cracks: Array[Line2D] = []
 ## Zone where the carrier fell; "" = at its start-room spot or carried.
@@ -44,14 +51,34 @@ var _flash_tween: Tween
 var _attack_timer: Timer
 var _drop_marker: Node2D
 var _drop_tween: Tween
+var _bar: Node2D
 
 
 func _ready() -> void:
 	add_to_group("relic")
-	current_hp = max_hp
+	var resources := ManagerLocator.get_resource_manager()
+	if resources:
+		resources.resource_changed.connect(_on_resource_changed)
 	z_index = 2
 	input_event.connect(_on_input_event)
 	_build_feedback()
+	_update_cracks()
+
+
+func embers() -> int:
+	var resources := ManagerLocator.get_resource_manager()
+	return resources.get_resource("embers") if resources else full_embers
+
+
+## 0..1: Brasas over full_embers (the bar under it).
+func bar_ratio() -> float:
+	return clampf(float(embers()) / maxi(full_embers, 1), 0.0, 1.0)
+
+
+func _on_resource_changed(key: String, amount: int, _delta: int) -> void:
+	if key == "embers":
+		_update_cracks()
+		hp_changed.emit(amount, full_embers)
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
@@ -66,30 +93,39 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 
 func take_damage(amount: int) -> void:
-	if current_hp <= 0 or amount <= 0:
+	if broken or amount <= 0:
 		return
-	current_hp = maxi(current_hp - amount, 0)
-	hp_changed.emit(current_hp, max_hp)
-	_play_hit(amount)
-	_update_cracks()
+	var resources := ManagerLocator.get_resource_manager()
+	if immune or resources == null:
+		show_hit(0)
+		return
+	var floor_manager := ManagerLocator.get_floor_manager()
+	show_hit(resources.burn_embers(floor_manager.relic_hit_cost(amount) if floor_manager else amount))
+	if embers() <= 0:
+		broken = true
+		QuestLogger.info(QuestLogger.Category.RELIC, "Relic destroyed: a hit took the last Brasa.")
+		destroyed.emit()
+
+
+## Flash, number and alert of a hit that took `lost` Brasas (also the client's mirror, RunState).
+func show_hit(lost: int) -> void:
+	embers_lost += lost
+	_play_hit(lost)
 	_set_under_attack(true)
 	_attack_timer.start(UNDER_ATTACK_SEC)
-	if current_hp <= 0:
-		QuestLogger.info(QuestLogger.Category.RELIC, "Relic destroyed.")
-		destroyed.emit()
 
 
 ## 0 = intact .. CRACK_THRESHOLDS.size() = most cracked.
 func crack_stage() -> int:
 	var stage := 0
 	for threshold in CRACK_THRESHOLDS:
-		if current_hp <= threshold * max_hp:
+		if embers() <= threshold * full_embers:
 			stage += 1
 	return stage
 
 
 func is_alive() -> bool:
-	return current_hp > 0
+	return not broken
 
 
 ## The hero carrying it, or null while it sits in the start room.
@@ -205,6 +241,12 @@ func _build_feedback() -> void:
 		line.visible = false
 		add_child(line)
 		cracks.append(line)
+	_bar = Node2D.new()
+	_bar.name = "EmbersBar"
+	_bar.material = UNSHADED
+	_bar.position = BAR_OFFSET
+	_bar.draw.connect(_draw_bar)
+	add_child(_bar)
 	_attack_timer = Timer.new()
 	_attack_timer.one_shot = true
 	_attack_timer.timeout.connect(_set_under_attack.bind(false))
@@ -215,6 +257,12 @@ func _update_cracks() -> void:
 	var stage := crack_stage()
 	for i in cracks.size():
 		cracks[i].visible = i < stage
+	_bar.queue_redraw()
+
+
+func _draw_bar() -> void:
+	_bar.draw_rect(Rect2(Vector2.ZERO, BAR_SIZE).grow(1.0), Color.BLACK)
+	_bar.draw_rect(Rect2(Vector2.ZERO, Vector2(BAR_SIZE.x * bar_ratio(), BAR_SIZE.y)), QuestPalette.GOLD if crack_stage() < CRACK_THRESHOLDS.size() else QuestPalette.BLOOD_LIGHT)
 
 
 func _set_under_attack(active: bool) -> void:
@@ -231,7 +279,7 @@ func _play_hit(amount: int) -> void:
 		_flash_material.set_shader_parameter("flash", 1.0)
 		_flash_tween = create_tween().set_ignore_time_scale()
 		_flash_tween.tween_property(_flash_material, "shader_parameter/flash", 0.0, FLASH_SEC)
-	FloatingTextManager.say(get_target_position(), "-%d" % amount, QuestPalette.BLOOD_LIGHT)
+	FloatingTextManager.say(get_target_position(), "-%d Brasas" % amount, QuestPalette.BLOOD_LIGHT)
 	var vfx := ManagerLocator.get_vfx_manager()
 	if vfx:
-		vfx.hurt(get_target_position(), amount, max_hp)
+		vfx.hurt(get_target_position(), amount, full_embers)

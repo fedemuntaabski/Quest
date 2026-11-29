@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/crossbow_hunt.png" id="1_nj8bi"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_oa74a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhv1b"]
+atlas = ExtResource("1_nj8bi")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_oa74a")
+id = "crossbow_hunt"
+display_name = "Ballesta de caza"
+description = "Cuerda de tendón: llega donde el ojo alcanza."
+icon = SubResource("AtlasTexture_dhv1b")
+rarity = 1
+modifiers = {
+"attack_damage": 2,
+"attack_range": 20.0
+}
+allowed_heroes = Array[String](["ranger"])

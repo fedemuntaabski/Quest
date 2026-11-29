@@ -73,6 +73,7 @@ func try_open() -> bool:
 		_warn_full()
 		return false
 	inventory.add_item(item)
+	_give_embers()
 	show_open()
 	_announce()
 	var vfx := ManagerLocator.get_vfx_manager()
@@ -84,6 +85,16 @@ func try_open() -> bool:
 		audio.play_sfx(&"chest")
 	opened.emit(item)
 	return true
+
+
+## reliquia-49: every chest also holds some Brasas (FloorConfig.chest_embers).
+func _give_embers() -> void:
+	var resources := ManagerLocator.get_resource_manager()
+	var floor_manager := ManagerLocator.get_floor_manager()
+	if resources == null or floor_manager == null or floor_manager.config.chest_embers <= 0:
+		return
+	resources.add_resource("embers", floor_manager.config.chest_embers)
+	FloatingTextManager.say(global_position + Vector2(0, -20), "+%d Brasas" % floor_manager.config.chest_embers, QuestPalette.GOLD_LIGHT)
 
 
 func _tile(region: Rect2) -> Texture2D:

@@ -333,11 +333,11 @@ static func relic_rows() -> Array[Dictionary]:
 			for a in arrivals:
 				mean += a
 			rows.append({
-				"floor": f, "enemy": type.id, "relic_hp": cfg.relic_max_hp, "dmg_per_tick": e["relic"],
+				"floor": f, "enemy": type.id, "relic_embers": cfg.relic_full_embers, "embers_per_hit": cfg.relic_hit_cost(int(e["relic"])),
 				"arrival_min_s": snappedf(arrivals[0], 0.1) if not arrivals.is_empty() else -1.0,
 				"arrival_mean_s": snappedf(mean / arrivals.size(), 0.1) if not arrivals.is_empty() else -1.0,
-				"destroy_1_s": destroy_sec(cfg.relic_max_hp, int(e["relic"]), 1),
-				"destroy_3_s": destroy_sec(cfg.relic_max_hp, int(e["relic"]), 3),
+				"destroy_1_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(int(e["relic"])), 1),
+				"destroy_3_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(int(e["relic"])), 3),
 			})
 	return rows
 
@@ -519,7 +519,7 @@ static func difficulty_rows() -> Array[Dictionary]:
 				"dmg_mult": snappedf(cfg.enemy_damage_multiplier(f) * level.damage_mult, 0.01),
 				"threat_pct": snappedf(clampf(cfg.door_roll.threat_chance(WAVE_TURN, f) * cfg.threat_multiplier(f) * level.threat_mult, 0.0, cfg.door_roll.max_chance) * 100.0, 0.1),
 				"max_enemies": cfg.max_enemies(f) + level.extra_max_enemies,
-				"relic_hp": roundi(cfg.relic_max_hp * level.relic_hp_mult),
+				"relic_hit": cfg.relic_hit_cost(4, level.relic_hp_mult),
 				"loss_pct": snappedf(loss / HERO_IDS.size() * 100.0, 0.1),
 				"boss": "", "boss_hp": 0, "boss_charge": 0, "boss_ttk_s": 0.0,
 			}
@@ -580,7 +580,6 @@ static func scaling_rows() -> Array[Dictionary]:
 				var floor_loss := loss * floor_threats(f)
 				if p == 1:
 					solo[f] = floor_loss
-				var relic_hp := roundi(cfg.relic_max_hp * level.relic_hp_mult * scaling.relic_hp(p))
 				var raider_dmg := 0
 				for type in pool_types(f):
 					if type.role == EnemyType.Role.RAIDER:
@@ -593,8 +592,8 @@ static func scaling_rows() -> Array[Dictionary]:
 					"loss_pct": snappedf(loss * 100.0, 0.1),
 					"floor_loss_pct": snappedf(floor_loss * 100.0, 0.1),
 					"parity": snappedf(floor_loss / maxf(float(solo[f]), 0.0001), 0.01),
-					"relic_hp": relic_hp,
-					"relic_destroy_s": destroy_sec(relic_hp, raider_dmg, 3) if raider_dmg > 0 else -1.0,
+					"relic_hit": cfg.relic_hit_cost(raider_dmg, level.relic_hp_mult * scaling.relic_hp(p)),
+					"relic_destroy_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(raider_dmg, level.relic_hp_mult * scaling.relic_hp(p)), 3) if raider_dmg > 0 else -1.0,
 				})
 	players = 1
 	difficulty = null
@@ -680,7 +679,7 @@ static var _boss_near := BOSS_NEAR_TOWERS
 ## the raiders still up by then and the rest of the wave are fought there (_fight, Relic in play). INF = nobody comes.
 const BOSS_PLAY := {"dodge": 0.5, "dodge_sec": 2.0, "heal": "comida", "rest_first": true, "boss_first": true,
 	"items": true, "free_food": false, "no_doors": 0, "no_extr": 0, "no_boss": 0, "free_levels": false, "players": 0,
-	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF}
+	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": true, "role_ratio": false}
 const RESEARCH_ORDER: Array[String] = ["defense_rifling", "cartography", "dry_tinder", "workshop_tuning", "workshop_bellows"]
 const RESEARCH_PATH := "res://resources/research/research_config.tres"
 ## juego-30: ResearchEntry.Effect -> summed value of the run being simulated (the "research" what-if).
@@ -744,7 +743,7 @@ static func run_rows(runs: int = RUNS, parties: Array = [], levels: Array = [], 
 				acc.append({"played": 0, "won": 0, "dps": 0.0, "lost": 0.0, "iron": 0.0, "food": 0.0, "lore": 0.0, "embers": 0.0, "turns": 0.0, "towers": 0.0, "boss_in": 0.0, "bosses": 0, "boss_won": 0,
 					"die_door": 0, "die_boss": 0, "die_extr": 0, "hp_start": 0.0, "hp_exit": 0.0, "exits": 0, "lvl_gap": 0.0, "food_short": 0.0,
 					"dmg_door": 0.0, "dmg_boss": 0.0, "dmg_extr": 0.0, "fights": 0.0, "heroes": 0.0, "items": 0.0, "research": 0.0,
-					"die_relic": 0, "relic_end": 0.0, "tw": 0.0, "tw_all": 0.0})
+					"die_relic": 0, "relic_end": 0.0, "embers_in": 0.0, "tw": 0.0, "tw_all": 0.0})
 			for r in runs:
 				var rng := RandomNumberGenerator.new()
 				rng.seed = hash(["run", party, level.id, r])
@@ -759,7 +758,7 @@ static func run_rows(runs: int = RUNS, parties: Array = [], levels: Array = [], 
 					"runs": runs, "win_rate": snappedf(float(a["won"]) / runs, 0.01),
 					"dps": snappedf(a["dps"] / n, 0.01), "hp_lost_pct": snappedf(a["lost"] / n * 100.0, 0.1),
 					"iron": snappedf(a["iron"] / n, 0.1), "food": snappedf(a["food"] / n, 0.1),
-					"lore": snappedf(a["lore"] / n, 0.1), "embers": snappedf(a["embers"] / n, 0.1),
+					"lore": snappedf(a["lore"] / n, 0.1), "embers": snappedf(a["embers"] / n, 0.1), "embers_in": snappedf(a["embers_in"] / n, 0.1),
 					"turns": snappedf(a["turns"] / n, 0.1), "towers": snappedf(a["towers"] / n, 0.1),
 					"boss_hp_in": snappedf(a["boss_in"] / maxf(a["bosses"], 1.0), 0.01),
 					"boss_win": snappedf(float(a["boss_won"]) / maxf(a["bosses"], 1.0), 0.01),
@@ -845,6 +844,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 		if f >= maxi(cfg.food_bonus_from_floor, 2):
 			res["food"] += cfg.food_bonus_on_descend  # FloorManager (juego-26)
 		if f >= 2:
+			res["embers"] += cfg.embers_bonus_on_descend  # FloorManager.setup
 			res["food"] += scaling.food_on_descend(players)  # FloorManager.descent_food (juego-28)
 		if f >= maxi(int(_play["extra_food_from"]), 2) and f <= int(_play["extra_food_to"]):
 			res["food"] += int(_play["extra_food"])
@@ -892,8 +892,8 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 		for room in layout.rooms:
 			obras[room.id] = {"lit": room.id == start_id}
 		var counts := {}  # BuildingType -> built this floor (BuildingCostCurve; Obras don't carry over)
-		var relic_max := float(maxi(1, roundi(cfg.relic_max_hp * difficulty.relic_hp_mult * scaling.relic_hp(players))))  # FloorManager.relic_max_hp
-		var relic := [relic_max]
+		var relic := [1.0]  # reliquia-49: 0 = a hit took the last Brasa (_burn)
+		a["embers_in"] += res["embers"]
 		var relic_left := float(_play["relic_left"]) > 0.0 and rng.randf() < float(_play["relic_left"])  # no draw at 0: tables unchanged
 		var tw := [0.0, 0.0]  # enemy HP taken by Defensas and Pinchos / by everyone
 		_defend(obras[start_id], done, res, counts)  # the Relic's room, lit free
@@ -918,7 +918,8 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 			if types[opened] == RoomData.RoomType.PRISONER and recruits < int(_play["recruit"]):
 				cage = opened
 			if items_on:
-				_room_loot(types[opened], f, party, levels, hp, worn, item_rng)
+				if _room_loot(types[opened], f, party, levels, hp, worn, item_rng):
+					res["embers"] += cfg.chest_embers
 			var rule := cfg.get_room_type_rule(types[opened])  # juego-41: FloorManager room-type reward on discovery
 			if rule and rule.reward_resource != "":
 				res[rule.reward_resource] += rule.reward_at(f)
@@ -942,7 +943,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 				recruits += 1
 				cage = ""
 			var light_cost := maxi(1, RoomZone.LIGHT_COST + cfg.light_cost_step * lit - roundi(_b(ResearchEntry.Effect.LIGHT_COST)))
-			if res["embers"] >= light_cost:
+			if res["embers"] >= light_cost + maxi(1, int(_play["ember_reserve"])):  # ResourceManager.can_spend leaves one
 				res["embers"] -= light_cost
 				lit += 1
 				obras[opened]["lit"] = true
@@ -964,7 +965,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 				var fight_room: Dictionary = obras[revealed.keys()[rng.randi_range(0, revealed.size() - 1)]]
 				var fight_relic := []
 				if relic_left:
-					var left := _raid_relic(wave, f, obras[start_id], relic, tw, float(_play["relic_back_sec"]))
+					var left := _raid_relic(wave, f, obras[start_id], relic, tw, res, float(_play["relic_back_sec"]))
 					wave = wave.filter(func(t: EnemyType) -> bool: return not _goes_for_relic(t))
 					if not left.is_empty():  # the party is back in the start room: the whole wave is fought there
 						wave.append_array(left)
@@ -1004,7 +1005,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 		var waves := 0 if int(_play["no_extr"]) == f else 1 + int(walk_sec / cfg.extraction_stage_interval(f, 0))
 		for _w in waves:  # fought on the carrier's way out; raiders hit the carried Relic
 			if _alive(party, hp) and relic[0] > 0.0:
-				_fight(party, levels, hp, _roll_wave(f, mini(scaling.wave(cfg.extraction_wave_size(0), players), cap), rng), f, rng, damage, obras[path[rng.randi_range(0, path.size() - 1)]], tw, relic, res)
+				_fight(party, levels, hp, _roll_wave(f, mini(scaling.wave(cfg.extraction_wave_size(0), players), cap), rng), f, rng, damage, obras[path[rng.randi_range(0, path.size() - 1)]], tw, relic if _play["extraction_burns"] else [], res)
 				_revive_downed(party, levels, hp, res, f)
 		a["dmg_extr"] += (damage[0] - phase_start) / maxf(max_total, 1.0)
 		if died == "" and relic[0] <= 0.0:
@@ -1020,7 +1021,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 			a["towers"] += counts[type]
 		a["tw"] += tw[0]
 		a["tw_all"] += tw[1]
-		a["relic_end"] += maxf(relic[0], 0.0) / relic_max
+		a["relic_end"] += clampf(float(res["embers"]) / maxi(cfg.relic_full_embers, 1), 0.0, 1.0)
 		for key in ["iron", "food", "lore", "embers"]:
 			a[key] += res[key]
 		a["items"] += worn.size()
@@ -1120,7 +1121,7 @@ static func _food_wanted(party: Array, levels: Dictionary, hp: Dictionary, f: in
 ## juego-25 items, the room just revealed: its chest (FloorConfig.loot_chance of the type,
 ## LootSpawner; a Prisoner room with nobody to free = a chest, PrisonerSpawner.spawn_for) or its Altar (the healthiest hero pays RoomTypeRule.altar_hp_pct of its max HP
 ## for an item of altar_min_rarity or better, if it keeps ALTAR_KEEP_HP of its HP).
-static func _room_loot(type: RoomData.RoomType, f: int, party: Array, levels: Dictionary, hp: Dictionary, worn: Dictionary, rng: RandomNumberGenerator) -> void:
+static func _room_loot(type: RoomData.RoomType, f: int, party: Array, levels: Dictionary, hp: Dictionary, worn: Dictionary, rng: RandomNumberGenerator) -> bool:
 	var cfg := floor_config()
 	var table := LootTable.get_default()
 	if type == RoomData.RoomType.ALTAR:
@@ -1130,7 +1131,7 @@ static func _room_loot(type: RoomData.RoomType, f: int, party: Array, levels: Di
 			if hp[id] > 0.0 and (payer == "" or hp[id] > hp[payer]):
 				payer = id
 		if rule == null or rule.altar_hp_pct <= 0.0 or payer == "":
-			return
+			return false
 		var top := _max_hp(payer, levels[payer])
 		var cost := maxf(1.0, roundf(top * rule.altar_hp_pct))
 		if hp[payer] - cost >= top * ALTAR_KEEP_HP:
@@ -1139,8 +1140,11 @@ static func _room_loot(type: RoomData.RoomType, f: int, party: Array, levels: Di
 	elif type == RoomData.RoomType.PRISONER:  # mazmorra-32: nobody to free -> the empty cell's chest
 		if party.size() >= MAX_PARTY or HERO_IDS.all(func(id: String) -> bool: return id in party):
 			_take_item(table.roll_item(rng, f), f, party, levels, hp, worn)
+			return true
 	elif type not in LootSpawner.NO_CHEST_TYPES and rng.randf() < cfg.loot_chance(type):
 		_take_item(table.roll_item(rng, f), f, party, levels, hp, worn)
+		return true
+	return false
 
 
 ## The item goes to the living hero it helps most (relative DPS gain + relative effective-HP
@@ -1375,7 +1379,11 @@ static func _roll_wave(f: int, count: int, rng: RandomNumberGenerator) -> Array[
 	var pool := floor_config().enemy_pool(f)
 	var out: Array[EnemyType] = []
 	for i in count:
-		var t := pool.roll(rng) if pool else null
+		var t: EnemyType = null
+		if pool and _play["role_ratio"]:
+			t = pool.roll(rng, EnemyType.Role.RAIDER if rng.randf() < floor_config().raider_ratio(f) else EnemyType.Role.HUNTER)
+		elif pool:
+			t = pool.roll(rng)
 		if t:
 			out.append(t)
 	return out
@@ -1428,8 +1436,8 @@ static func _fight(party: Array, levels: Dictionary, hp: Dictionary, wave: Array
 				tw[1] += enemy_hp
 				t += kill
 				var exposure := maxf(t - float(d["interval"]) - float(d["approach"]), 0.0) if left_hp > 0.0 else 0.0
-				if not relic.is_empty():
-					relic[0] -= float(d["relic"]) * exposure / RELIC_TICK_SEC
+				if not relic.is_empty() and float(d["relic"]) > 0.0:
+					_burn(relic, res, int(d["relic"]), exposure / RELIC_TICK_SEC)
 				var hit := maxf(float(d["hit_taken"]) * mults[1] * exposure / Enemy.CONTACT_HIT_INTERVAL - regen * exposure, 0.0)
 				damage[0] += minf(hit, hp[id])
 				hp[id] -= hit
@@ -1444,6 +1452,17 @@ static func _fight(party: Array, levels: Dictionary, hp: Dictionary, wave: Array
 					res["iron"] += _kill_iron(id)
 
 
+## reliquia-49: `hits` hits of `damage` on the Relic burn Brasas (FloorManager.relic_hit_cost, expectation:
+## no rounding to whole hits); the last one breaks it. relic[0] = 0 then.
+static func _burn(relic: Array, res: Dictionary, damage: int, hits: float) -> void:
+	if hits <= 0.0:
+		return
+	var toughness := (difficulty.relic_hp_mult if difficulty else 1.0) * PlayerScaling.get_default().relic_hp(players)
+	res["embers"] = maxf(res["embers"] - floor_config().relic_hit_cost(damage, toughness) * hits, 0.0)
+	if res["embers"] < 0.5:
+		relic[0] = 0.0
+
+
 static func _goes_for_relic(type: EnemyType) -> bool:
 	return type.role == EnemyType.Role.RAIDER and type.damage_vs_relic > 0
 
@@ -1454,7 +1473,7 @@ static func _goes_for_relic(type: EnemyType) -> bool:
 ## or the Relic breaks. ponytail: the Defensas kill one raider at a time with all their dps (splash
 ## included). juego-45: the party is back after `back` s (relic_back_sec); a raider hits only until then and
 ## the ones still up are returned for the party to fight (Defensa damage before that is not carried over).
-static func _raid_relic(wave: Array[EnemyType], f: int, room: Dictionary, relic: Array, tw: Array, back: float = INF) -> Array[EnemyType]:
+static func _raid_relic(wave: Array[EnemyType], f: int, room: Dictionary, relic: Array, tw: Array, res: Dictionary, back: float = INF) -> Array[EnemyType]:
 	var raiders := wave.filter(_goes_for_relic)
 	var left: Array[EnemyType] = []
 	var spikes := _room_spikes(room)
@@ -1467,7 +1486,7 @@ static func _raid_relic(wave: Array[EnemyType], f: int, room: Dictionary, relic:
 		t += left_hp / dps if dps > 0.0 else (INF if left_hp > 0.0 else 0.0)
 		var exposure := maxf(minf(t, back) - ROOM_WALK_PX / maxf(float(e["speed"]), 1.0), 0.0)
 		if exposure > 0.0 and relic[0] > 0.0:
-			relic[0] = maxf(relic[0] - float(e["relic"]) * exposure / RELIC_TICK_SEC, 0.0)
+			_burn(relic, res, int(e["relic"]), exposure / RELIC_TICK_SEC)
 		if t > back and back < INF:
 			left.append(type)
 			continue

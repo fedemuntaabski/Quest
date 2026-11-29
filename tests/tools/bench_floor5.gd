@@ -94,8 +94,7 @@ func _keep_alive() -> void:
 			hero.stats.current_hp = BENCH_HP
 	var relic := ManagerLocator.get_relic()
 	if relic:
-		relic.max_hp = BENCH_HP
-		relic.current_hp = BENCH_HP
+		relic.immune = true
 	var em: EnemyManager = _main2d.enemy_manager
 	var missing: int = _main2d.floor_manager.max_enemies() - em.alive_count()
 	if missing > 0:

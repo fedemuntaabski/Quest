@@ -14,7 +14,7 @@ extends SceneTree
 ## Epic armor_steel beats the Rare armor_copper (23 HP).
 ##   godot --headless --path . --script res://tests/test_equipo_efectos.gd
 
-const HEROES: Array[String] = ["warrior", "mage", "rogue", "tank"]
+const HEROES: Array[String] = ["warrior", "mage", "rogue", "tank", "ranger", "cleric"]
 const KEYS: Array[String] = ["hp", "attack_damage", "attack_interval", "attack_range", "armor"]
 ## juego-24: flat armor is valued against the floor-3 pool (the middle of the run).
 const ARMOR_FLOOR := 3
@@ -206,7 +206,7 @@ func _check_rarity_picks(rows: Array[Dictionary]) -> void:
 	var weapons_by_rarity := {}
 	for row in rows:
 		power[row["id"]] = float(row["power"])
-		if int(row["slot"]) == ItemData.Slot.WEAPON:
+		if int(row["slot"]) == ItemData.Slot.WEAPON and ItemCatalog.find(row["id"]).allowed_heroes.is_empty():  # a class weapon competes with nobody else's
 			weapons_by_rarity[row["rarity"]] = int(weapons_by_rarity.get(row["rarity"], 0)) + 1
 	_expect(int(weapons_by_rarity.get(ItemData.Rarity.UNCOMMON, 0)) == 1, "uncommon weapons: %d (sword_steel dominated sword_iron)" % int(weapons_by_rarity.get(ItemData.Rarity.UNCOMMON, 0)))
 	_expect(float(power["book_tides"]) >= 0.7 * float(power["book_embers"]), "book_tides %.0f %% vs book_embers %.0f %%" % [power["book_tides"] * 100.0, power["book_embers"] * 100.0])

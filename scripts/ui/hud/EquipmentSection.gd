@@ -79,13 +79,14 @@ func refresh() -> void:
 func _make_slot(slot: ItemData.Slot, index: int, item: ItemData) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
-	var cell := _make_cell(item)
+	var cell := _make_cell(item, slot)
 	cell.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # square even under a wider name
 	cell.tooltip_text = ("%s\nClic: desequipar" % _item_tooltip(item, null)) if item else "%s: vacío" % ItemData.SLOT_LABELS[slot]
 	if item:
 		cell.pressed.connect(_on_slot_pressed.bind(slot, index))
 	else:
 		cell.disabled = true
+		cell.add_child(_make_ghost(slot))
 	box.add_child(cell)
 	if slot != ItemData.Slot.CONSUMABLE:
 		# visual-24: the slot's full name under it (the 3-letter "Arm" read the same
@@ -130,7 +131,7 @@ func _hero() -> Player:
 
 func _make_stash_cell(stack: ItemStack) -> Control:
 	var item := stack.item
-	var cell := _make_cell(item)
+	var cell := _make_cell(item, item.slot)
 	if stack.count > 1:
 		cell.text = "x%d" % stack.count
 		cell.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -139,7 +140,9 @@ func _make_stash_cell(stack: ItemStack) -> Control:
 	cell.tooltip_text = _item_tooltip(item, null if item.is_consumable() else _equipped_in(item.slot))
 	if reason != "":
 		cell.tooltip_text += "\n" + reason
-		cell.modulate = Color(1, 1, 1, 0.55)
+		cell.modulate = Color(0.75, 0.75, 0.75, 0.5)
+		cell.mouse_entered.connect(func() -> void: _message.text = "%s: %s" % [item.display_name, reason])
+		cell.mouse_exited.connect(func() -> void: _message.text = "")
 	cell.pressed.connect(_on_stash_pressed.bind(item))
 	return cell
 
@@ -170,15 +173,31 @@ func _bonus_text(inventory) -> String:
 
 # ---------------- shared ----------------
 
-## Square button framed in the item's rarity color (placeholder letter if it has no icon).
-func _make_cell(item: ItemData) -> Button:
+## reliquia-49: faded icon of the slot's type over an empty cell.
+func _make_ghost(slot: ItemData.Slot) -> TextureRect:
+	var ghost := TextureRect.new()
+	ghost.name = "Ghost"
+	ghost.texture = ItemData.SLOT_ICONS[slot]
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ghost.modulate.a = 0.4
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ghost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	return ghost
+
+
+## Square button framed in its slot type's color over a tint of the item's rarity (placeholder
+## letter if it has no icon).
+func _make_cell(item: ItemData, slot: ItemData.Slot) -> Button:
 	var cell := Button.new()
 	cell.custom_minimum_size = CELL
 	cell.expand_icon = true
 	cell.focus_mode = Control.FOCUS_NONE
-	var border := item.color() if item else QuestPalette.UI_PANEL_BORDER
+	var border: Color = ItemData.SLOT_COLORS[slot]
+	var bg := QuestPalette.DUNGEON_STONE.lerp(item.color(), 0.22) if item else QuestPalette.DUNGEON_STONE
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		cell.add_theme_stylebox_override(state, UiStyles.build_panel_style(QuestPalette.DUNGEON_STONE, border, 3 if state == "hover" else 2, 4, 3))
+		cell.add_theme_stylebox_override(state, UiStyles.build_panel_style(bg, border, 3 if state == "hover" else 2, 4, 3))
 	if item == null:
 		pass  # empty: the slot's name is under it (or "Usar" for consumables)
 	elif item.icon:

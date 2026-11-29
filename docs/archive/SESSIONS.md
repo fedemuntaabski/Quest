@@ -164,3 +164,18 @@ Desde `session/heroes-47` (PR #9, base `session/personajes-46`). Versión 1.13.
 - **`test_target_selector`** ya fallaba al cierre de heroes-47 (esa sesión no corrió la suite; comprobado con `git stash`): el reparto justo mandaba al cazador al otro héroe por los enemigos de los chequeos anteriores, y la distancia de soltar no contaba el lugar del cuerpo en el grupo. Se ajustó el test (cazador solo, 1,4 × alcance).
 - **Suite:** 73 tests, 0 fallos (147 s), antes del último retoque de las 6 tiras de caída; después solo se corrió `test_door_roll` entero con resultado a la vista, y la repetición de la suite se cortó a pedido del dueño. Diferencia exacta de Normal pares (15) con pares 4: 3,23 / 2,77 / 5,00 puntos en los pisos 3/4/5. CLAUDE.md 19.450 bytes.
 - **No visto en ventana real:** una partida jugada a mano; el co-op con dos ventanas (solo dos procesos headless); la animación de ataque a velocidad real. El `lunge` (animación de ataque) sigue sin verse en el cliente.
+
+## reliquia-49 (session/reliquia-49)
+
+Desde `session/heroes-48` (PR #10). Versión 1.14. **Cortada a pedido del dueño**; lo que falta pasa a reliquia-50.
+- **Pasillos (paso 7):** `test_pasillos` (200 semillas × 5 pisos, orden de apertura sorteado). FAIL antes: 1644 casos de pasillo visible que termina en una sala sin descubrir y sin puerta, 6413 huecos en el muro de una sala visible; 0 pasillos que no dejaran pasar entre dos salas visibles. OK después (0/0/0). `RoomManager.door_discovered` + `MapTileRenderer` bocas. `shot_pasillos.gd` antes/despues miradas.
+- **Reliquia = Brasas (paso 2):** `ResourceManager.can_spend`/`burn_embers`, `Relic` (barra, grietas y RunState salen de las Brasas), cofres con Brasas, ayuda «La Reliquia arde». `test_reliquia_brasas`: 12 fallos antes → **1 ahora** (la sala paga 4 Brasas: número que falta que elija el dueño). Números provisorios en `FloorConfig`; A/B/C/D medidas en `docs/BALANCE.md`, **ninguna elegida**; `extraction_burns` solo en el modelo.
+- **Inventario (paso 3):** `test_inventario_claro` FAIL (10) → OK. Íconos en LibreSprite por script (`libresprite_icons.js`).
+- **Bestiario y objetos globales (paso 4):** `test_bestiario_global` FAIL → OK; el resumen de la ranura ya no dice cuántos enemigos. Botón de la pausa comprobado por test, no en ventana.
+- **Objetos (paso 5):** 12 nuevos (30 en total), 3 por tipo. Sin barrido de balance con ellos.
+- **Enemigos (paso 6):** 15/6/3 → 9/8/7, perfiles `thief` y `arsonist`. `test_objetivos_enemigos` FAIL → OK.
+- **Pedido del dueño en el medio (más enemigos por sala según distribución y fuerza):** sin hacer. Test escrito en `tests/pendientes/grupos_por_sala.gd` (FAIL, 3 fallos); fuera de la suite.
+- **Tests ajustados:** los que fijaban la vida de la Reliquia usan `relic.immune` o Brasas; `test_bestiary`, `test_run_records`, `test_run_save` (el Bestiario ya no va en la ranura); `test_target_selector`, `test_extraction_phases` (asesino = Lobo); `test_door_roll`; `test_equipo_efectos` (6 héroes; un arma de clase no cuenta en la regla de armas poco comunes).
+- **Suite:** 78 tests, 1 fallo (`test_reliquia_brasas`, por los números sin elegir), 170 s; `test_balance` y `test_net_sync` OK. Una corrida previa dio 5 fallos, arreglados (ver tests ajustados; `relic_full_embers` 30 → 40 porque 3 saqueadores la rompían en 5 s y el mínimo de `test_balance` es 6).
+- **No hecho:** capturas de después (ficha, Bestiario, Objetos, Reliquia golpeada), tabla de después de `sweep.gd`, §3 de PERSONAJES y ECONOMIA.
+- **No visto en ventana real:** todo salvo los pasillos (`shot_pasillos`) y los íconos (montaje).

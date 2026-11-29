@@ -22,6 +22,11 @@ enum ConsumableEffect {
 
 const MODIFIER_KEYS := ["hp", "attack_damage", "attack_interval", "attack_range", "armor"]
 const SLOT_LABELS := {Slot.WEAPON: "Arma", Slot.ARMOR: "Armadura", Slot.CONSUMABLE: "Consumible", Slot.TALISMAN: "Talismán"}
+## reliquia-49: frame color and icon of each slot type (EquipmentSection, Bestiary's Objetos tab).
+const SLOT_COLORS := {Slot.WEAPON: Color(0.88, 0.4, 0.32), Slot.ARMOR: Color(0.45, 0.65, 0.92), Slot.CONSUMABLE: Color(0.45, 0.8, 0.45), Slot.TALISMAN: Color(0.72, 0.5, 0.9)}
+const SLOT_ICONS := {
+	Slot.WEAPON: preload("res://assets/art/own/slots/weapon.png"), Slot.ARMOR: preload("res://assets/art/own/slots/armor.png"),
+	Slot.CONSUMABLE: preload("res://assets/art/own/slots/consumable.png"), Slot.TALISMAN: preload("res://assets/art/own/slots/talisman.png")}
 const RARITY_LABELS := {Rarity.COMMON: "Común", Rarity.UNCOMMON: "Poco común", Rarity.RARE: "Raro", Rarity.EPIC: "Épico", Rarity.LEGENDARY: "Legendario"}
 const RARITY_COLORS := {
 	Rarity.COMMON: Color(0.8, 0.78, 0.72),
@@ -130,6 +135,7 @@ func describe_stats() -> String:
 	return describe_effect() if is_consumable() else describe_modifiers()
 
 
-## Hero ids that may carry it, "" when anyone can.
+## Names of the heroes that may carry it, "" when anyone can.
 func describe_restriction() -> String:
-	return "" if allowed_heroes.is_empty() else "Solo: %s" % ", ".join(allowed_heroes)
+	var names := allowed_heroes.map(func(id: String) -> String: return CharacterDatabase.get_by_id(id).display_name)
+	return "" if names.is_empty() else "Solo: %s" % ", ".join(names)

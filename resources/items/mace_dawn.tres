@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/own/items/mace_dawn.png" id="1_84bx8"]
+[ext_resource type="Script" path="res://scripts/core/items/ItemData.gd" id="2_80lfx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wsxe"]
+atlas = ExtResource("1_84bx8")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_80lfx")
+id = "mace_dawn"
+display_name = "Maza del alba"
+description = "Bendecida con la primera luz. Pega fuerte y consuela."
+icon = SubResource("AtlasTexture_4wsxe")
+rarity = 1
+modifiers = {
+"attack_damage": 2,
+"hp": 4
+}
+allowed_heroes = Array[String](["cleric"])

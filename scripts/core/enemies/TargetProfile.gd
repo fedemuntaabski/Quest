@@ -58,6 +58,13 @@ static func derive(role: int, behavior: int) -> TargetProfile:
 	return _derived[key]
 
 
+## What its first priority goes for, for the player (Bestiary, reliquia-49).
+func goal_label() -> String:
+	if targets_relic_first():
+		return "Reliquia"
+	return "Obras" if not rules.is_empty() and rules[0].type >= TargetRule.Type.BUILDING_WORKSHOP else "Héroes"
+
+
 ## True when its first priority is the Relic (a raider).
 func targets_relic_first() -> bool:
 	return not rules.is_empty() and rules[0].type == TargetRule.Type.RELIC

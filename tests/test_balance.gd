@@ -269,35 +269,36 @@ func _check_obras_model() -> void:
 	for obras: Dictionary in [{}, {"lit": true, B.BALLESTA: 2, B.PINCHOS: 1}]:
 		var hp := {"mage": 999.0}
 		var tw := [0.0, 0.0]
-		var relic := [100.0]
+		var relic := [1.0]
+		var brasas := {"embers": 100.0, "iron": 0}  # reliquia-49: the Relic's life
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 41
-		BalanceSim._fight(["mage"], {"mage": 2}, hp, wave, 3, rng, [0.0], obras, tw, relic)
-		outs.append([tw[0] / maxf(tw[1], 1.0), relic[0], hp["mage"]])
+		BalanceSim._fight(["mage"], {"mage": 2}, hp, wave, 3, rng, [0.0], obras, tw, relic, brasas)
+		outs.append([tw[0] / maxf(tw[1], 1.0), brasas["embers"], hp["mage"]])
 	# juego-44: the Relic left in the start room while the party explores (BOSS_PLAY "relic_left"): a
 	# door wave's raiders go for it and only the Obras there stand in their way.
 	_expect(float(BalanceSim.BOSS_PLAY.get("relic_left", -1.0)) == 0.0, "BOSS_PLAY relic_left missing or not 0 by default")
 	if BalanceSim.BOSS_PLAY.has("relic_left"):
 		var sim: Script = BalanceSim  # called by name: this check was written before the model
-		var alone := [100.0]
-		var guarded := [100.0]
-		sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, alone, [0.0, 0.0])
-		sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true, B.BALLESTA: 2}, guarded, [0.0, 0.0])
-		print("a floor-3 %s on the Relic left alone: bare room %.1f, 2 lit Ballestas %.1f (of 100)" % [raider.id, alone[0], guarded[0]])
-		_expect(alone[0] < 100.0, "a raider alone with the Relic leaves it at %.1f" % alone[0])
-		_expect(guarded[0] == 100.0, "2 lit Ballestas let a raider hit the Relic: %.1f" % guarded[0])
+		var alone := {"embers": 100.0}
+		var guarded := {"embers": 100.0}
+		sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, [1.0], [0.0, 0.0], alone)
+		sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true, B.BALLESTA: 2}, [1.0], [0.0, 0.0], guarded)
+		print("a floor-3 %s on the Relic left alone: bare room %.1f, 2 lit Ballestas %.1f (of 100)" % [raider.id, alone["embers"], guarded["embers"]])
+		_expect(alone["embers"] < 100.0, "a raider alone with the Relic leaves it at %.1f" % alone["embers"])
+		_expect(guarded["embers"] == 100.0, "2 lit Ballestas let a raider hit the Relic: %.1f" % guarded["embers"])
 	# juego-45 "relic_back_sec": the party walks back to the start room; the raider hits the Relic only until
 	# then, and the ones still standing are left for the party (returned).
 	_expect(float(BalanceSim.BOSS_PLAY.get("relic_back_sec", -1.0)) == INF, "BOSS_PLAY relic_back_sec missing or not INF by default")
 	if BalanceSim.BOSS_PLAY.has("relic_back_sec"):
 		var sim: Script = BalanceSim
-		var late := [100.0]
-		var early := [100.0]
-		var late_left: Array = sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, late, [0.0, 0.0], 999.0)
-		var early_left: Array = sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, early, [0.0, 0.0], 0.0)
-		print("Relic left alone, party back after 999 s: %.1f (%d raiders left); after 0 s: %.1f (%d left)" % [late[0], late_left.size(), early[0], early_left.size()])
-		_expect(late[0] < 100.0, "party back after 999 s and the Relic is whole: %.1f" % late[0])
-		_expect(early[0] == 100.0 and early_left.size() == 1, "party back at once: Relic %.1f, %d raiders left for it" % [early[0], early_left.size()])
+		var late := {"embers": 100.0}
+		var early := {"embers": 100.0}
+		var late_left: Array = sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, [1.0], [0.0, 0.0], late, 999.0)
+		var early_left: Array = sim.call("_raid_relic", [raider] as Array[EnemyType], 3, {"lit": true}, [1.0], [0.0, 0.0], early, 0.0)
+		print("Relic left alone, party back after 999 s: %.1f (%d raiders left); after 0 s: %.1f (%d left)" % [late["embers"], late_left.size(), early["embers"], early_left.size()])
+		_expect(late["embers"] < 100.0, "party back after 999 s and the Relic is whole: %.1f" % late["embers"])
+		_expect(early["embers"] == 100.0 and early_left.size() == 1, "party back at once: Relic %.1f, %d raiders left for it" % [early["embers"], early_left.size()])
 	BalanceSim.difficulty = null
 	BalanceSim._duel_cache.clear()
 	print("raiders on floor 3 vs a Mage: bare room %s, 2 Ballestas + Pinchos %s ([Obras share, Relic, HP])" % [outs[0], outs[1]])
