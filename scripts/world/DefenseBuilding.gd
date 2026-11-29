@@ -62,6 +62,7 @@ func _on_fire_timer_timeout() -> void:
 	var to := target.global_position
 	var hit := get_damage()
 	_animate_shot(to)
+	NetSync.broadcast("aim", {"zone": zone_id, "pos": from, "to": to})
 	target.take_damage(hit)
 	var audio := ManagerLocator.get_audio()
 	if audio:
@@ -78,7 +79,7 @@ func _on_fire_timer_timeout() -> void:
 
 ## personajes-46 (owner's request): the Defensa moves when it shoots, visual only (the art sprite of
 ## Building._apply_art): the Ballesta turns to the target (its art points up) and kicks back; the
-## Catapulta winds its arm back and throws, facing the target. Host only, like the shot itself.
+## Catapulta winds its arm back and throws, facing the target. The clients get it as the NetSync "aim" event (heroes-48).
 const AIM_SEC := 0.08
 const KICK_PX := 4.0
 var _shot_tween: Tween

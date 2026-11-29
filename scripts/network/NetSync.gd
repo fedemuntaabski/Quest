@@ -272,6 +272,12 @@ func apply_event(kind: String, data: Dictionary) -> void:
 			var vfx := ManagerLocator.get_vfx_manager()
 			if vfx:
 				vfx.play(StringName(data.id), data.pos, data.color, data.angle, data.to)
+		"shot":  # heroes-48: Projectile.fire (heroes, Calabacero)
+			Projectile.show_shot(main2d.enemy_manager.get_parent(), data.from, data.to, data.speed, data.color)
+		"aim":  # heroes-48: a Defensa shoots
+			for building in main2d.room_manager.get_buildings_in_group(main2d.room_manager.get_group_id(data.zone)):
+				if building is DefenseBuilding and building.global_position.distance_to(data.pos) < 2.0:
+					building._animate_shot(data.to)
 		"chat", "map_ping":
 			var social_hud := ManagerLocator.get_hud()
 			if social_hud:

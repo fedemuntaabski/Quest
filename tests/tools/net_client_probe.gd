@@ -18,6 +18,7 @@ var port := 7801
 var leave_after := -1.0
 var refusals: Array = []
 var audio_keys: PackedStringArray = []
+var projectiles_seen := 0
 
 
 func _initialize() -> void:
@@ -30,6 +31,7 @@ func _initialize() -> void:
 			leave_after = float(a.substr(14))
 		elif a.begins_with("--audio-keys="):
 			audio_keys = a.substr(13).split(",")
+	node_added.connect(func(node: Node) -> void: projectiles_seen += 1 if node is Projectile else 0)
 	await process_frame
 	root.add_child((load("res://scenes/Main.tscn") as PackedScene).instantiate())
 	net = root.get_node("NetSession") as CoopSession
@@ -68,6 +70,15 @@ func _initialize() -> void:
 	report["fog_hero_zone_after"] = _hero(report.own_hero).current_zone_id
 	report["refusals"] = refusals
 	await _wait(func() -> bool: return _sync().hash_checks >= 1, "a hash check")
+	# heroes-48: the host's Calabacero shoots and its Ballesta turns: both must show up here.
+	await _wait(func() -> bool:
+		for node in get_nodes_in_group("enemies"):
+			report["pumpkin_puppet"] = (node as Enemy).type != null and (node as Enemy).type.id == "pumpkin"
+		for building: Building in main2d.room_manager.get_buildings_in_group(rm_start(main2d)):
+			if building is DefenseBuilding and building.art and absf(building.art.rotation) > 0.05:
+				report["aim_seen"] = true
+		return projectiles_seen > 0 and report.get("aim_seen", false), "a Calabacero shot and a Defensa turning")
+	report["projectiles_seen"] = projectiles_seen
 	report["hash_checks"] = _sync().hash_checks
 	report["desyncs"] = _sync().desyncs
 	report["revealed"] = _revealed_rooms(main2d)
