@@ -136,11 +136,25 @@ func _check_cleric() -> void:
 	await _free(main2d)
 
 
-## The hero sheet (owner's "Libro abierto" mockup) fits the screen at the biggest text and Esc closes it.
+## The hero sheet (owner's "Libro abierto" mockup), every hero: at 1280x720 (text x1) and at 1080 with the
+## biggest text it fits the screen without scrolling, and the Atributos table and the ability texts are
+## at least SHEET_MIN_BASE px (base 1080) and SHEET_MIN_720 px on a 720 screen. Esc closes it.
+const SHEET_MIN_BASE := 16
+const SHEET_MIN_720 := 13.0
+
+
 func _check_sheet() -> void:
+	await _check_sheet_at(Vector2i(1280, 720), 1.0)
+	await _check_sheet_at(Vector2i(1920, 1080), root.get_node("SettingsManager").TEXT_SCALE_MAX)
+
+
+func _check_sheet_at(size: Vector2i, text_scale: float) -> void:
+	var tag := "sheet at %s x%.1f" % [size, text_scale]
 	var settings := root.get_node("SettingsManager")
 	var old_scale: float = settings.text_scale
-	settings.text_scale = settings.TEXT_SCALE_MAX
+	var old_size := root.size
+	root.size = size
+	settings.text_scale = text_scale
 	var main2d: Node = await _boot(["cleric", "ranger"] as Array[String])
 	var hud := (load("res://scenes/hud/HUD.tscn") as PackedScene).instantiate() as HUDController
 	root.add_child(hud)
@@ -150,7 +164,21 @@ func _check_sheet() -> void:
 		await process_frame
 	var popup := hud.character_popup
 	var frame := popup.find_child("Frame", true, false) as Control
-	_expect(frame != null and root.get_visible_rect().encloses(frame.get_global_rect()), "sheet at x%.1f text off screen: %s in %s" % [settings.TEXT_SCALE_MAX, frame.get_global_rect() if frame else null, root.get_visible_rect()])
+	var shrink := size.y / float(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	for data: CharacterData in CharacterDatabase.get_all():
+		popup.open_for(popup.stats, data)
+		for i in 4:
+			await process_frame
+		_expect(frame != null and root.get_visible_rect().encloses(frame.get_global_rect()), "%s, %s: off screen: %s in %s" % [tag, data.character_id, frame.get_global_rect() if frame else null, root.get_visible_rect()])
+		_expect(popup._content.size.y <= popup._scroll.size.y + 1.0, "%s, %s: scrolls (%.0f px of text in %.0f)" % [tag, data.character_id, popup._content.size.y, popup._scroll.size.y])
+		var smallest := 999
+		for box: Node in [popup._stat_table, popup._ability_rows]:
+			for label: Label in box.find_children("*", "Label", true, false):
+				smallest = mini(smallest, label.get_theme_font_size("font_size"))
+		if data.character_id == "cleric":
+			print("%s: smallest table/ability letter %d px (%.1f on screen), frame %s" % [tag, smallest, smallest * shrink, frame.get_global_rect().size])
+		_expect(smallest >= roundi(SHEET_MIN_BASE * text_scale) and smallest * shrink >= SHEET_MIN_720, "%s, %s: letter of %d px, %.1f on screen (min %d base, %.0f on screen)" % [tag, data.character_id, smallest, smallest * shrink, SHEET_MIN_BASE, SHEET_MIN_720])
+	hud.open_hero_sheet(hud.portraits.get_child(0))
 	_expect(popup._title.text == "Clériga" and popup._level_button.text.contains("Comida"), "sheet: title '%s', level button '%s'" % [popup._title.text, popup._level_button.text])
 	var esc := InputEventAction.new()
 	esc.action = "ui_cancel"
@@ -158,6 +186,7 @@ func _check_sheet() -> void:
 	popup._input(esc)
 	_expect(not popup.visible, "Esc does not close the sheet")
 	settings.text_scale = old_scale
+	root.size = old_size
 	hud.queue_free()
 	await _free(main2d)
 
