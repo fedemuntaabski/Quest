@@ -308,6 +308,26 @@ func on_zone_entered(zone_id: String) -> void:
 	target_building = building
 	current_state = State.ATTACKING
 	attack_timer.start()
+	if not _moving:  # mid-trip: _pursue_zone closes in once the trip ends
+		_close_in_on_building()
+
+
+## heroes-48: walks up to the Obra it attacks (a free ring place within attack_range); it hits only there.
+func _close_in_on_building() -> void:
+	if _moving or charging or not _target_is_valid() or _building_in_range():
+		return
+	_moving = true
+	var spot := _ring_spot(target_building.global_position, minf(RING_RADIUS, attack_range * 0.8))
+	await EnemyMoveAction.new(self, [spot] as Array[Vector2], [current_zone_id] as Array[String]).execute()
+	if not is_instance_valid(self):
+		return
+	_moving = false
+	if current_state == State.MOVING:  # it fell (or the target changed) on the way
+		_on_ai_tick()
+
+
+func _building_in_range() -> bool:
+	return global_position.distance_to(target_building.global_position) <= attack_range
 
 
 func _perform_attack() -> void:
@@ -319,6 +339,9 @@ func _perform_attack() -> void:
 		return
 	if not _target_is_valid():
 		_resume_moving()
+		return
+	if not _building_in_range():
+		_close_in_on_building()
 		return
 	var building_pos := target_building.global_position
 	target_building.take_damage(attack_damage)
@@ -433,6 +456,8 @@ func _pursue_zone(room_manager: RoomManager, target_zone_id: String, point: Vect
 	_moving = false
 
 	_check_trap_in_current_room(room_manager)
+	if current_state == State.ATTACKING and target_relic == null and is_alive():
+		_close_in_on_building()
 
 
 ## personajes-46: a RANGED enemy stops this share of its shot_range short of the point it chases.
@@ -495,7 +520,7 @@ const RING_GAP := 30.0
 var ring_spot := Vector2.INF
 
 
-func _ring_spot(point: Vector2) -> Vector2:
+func _ring_spot(point: Vector2, radius: float = RING_RADIUS) -> Vector2:
 	var taken: Array[Vector2] = []
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var other := node as Enemy
@@ -504,11 +529,11 @@ func _ring_spot(point: Vector2) -> Vector2:
 	for hero in ManagerLocator.get_heroes():
 		taken.append(hero.body_position())
 	var candidates: Array[Vector2] = []
-	if ring_spot != Vector2.INF and absf(ring_spot.distance_to(point) - RING_RADIUS) < 2.0:
+	if ring_spot != Vector2.INF and absf(ring_spot.distance_to(point) - radius) < 2.0:
 		candidates.append(ring_spot)
 	for lap in 2:
 		for angle in RING_ANGLES:
-			candidates.append(point + Vector2.from_angle(deg_to_rad(float(angle) + lap * 17.0)) * RING_RADIUS)
+			candidates.append(point + Vector2.from_angle(deg_to_rad(float(angle) + lap * 17.0)) * radius)
 	var best := candidates[0]
 	var best_gap := -1.0
 	for spot in candidates:
