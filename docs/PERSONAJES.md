@@ -104,7 +104,7 @@ Sprites 0x72 `16×28` (idle 4 f, run 4 f, hit 1 f), dibujados ×2 (`ArtConfig.AR
 | Campo | Valor |
 |---|---|
 | Rol | "Tirador de Caza" · sprite 0x72 `lizard_m` |
-| Vida / ataque | **20** · **3** cada **1.0 s**, radio **200** px, **a distancia** (proyectil) |
+| Vida / ataque | **29** (heroes-48: antes 20) · **3** cada **0.8 s** (antes 1.0), radio **200** px, **a distancia** (proyectil) |
 | Pasiva "Botín de Caza" | `IRON_ON_KILL` 1: **+1 Hierro** por cada enemigo que remata (`Player._on_attack_landed` → `HeroAbilities.on_kill`) |
 | Activa "Red de Caza" | `SNARE`: los enemigos dentro de su alcance quedan frenados (`Enemy.apply_slow`, factor del Brasero) **5 s**; cooldown **15 s** |
 | Mejoras | Ojo Avizor (+30 px) / Cuero de Caza (+6 vida) a nivel 3; Red Reforzada (+2 s) / Trampero (+1 Hierro) a nivel 5 |
@@ -113,9 +113,9 @@ Sprites 0x72 `16×28` (idle 4 f, run 4 f, hit 1 f), dibujados ×2 (`ArtConfig.AR
 | Campo | Valor |
 |---|---|
 | Rol | "Sanadora" · sprite 0x72 `elf_f` |
-| Vida / ataque | **24** · **3** cada **1.1 s**, radio **160** px, cuerpo a cuerpo |
+| Vida / ataque | **30** (heroes-48: antes 24) · **3** cada **1.1 s**, radio **160** px, cuerpo a cuerpo |
 | Pasiva "Plegaria" | `ALLY_REGEN`: cada **3 s** los héroes vivos de su sala (ella incluida) recuperan **1** de vida (`HeroAbilities._tick_regen`, host) |
-| Activa "Luz Sanadora" | `TEAM_HEAL` 8: los héroes vivos de su sala recuperan **8** de vida al instante; cooldown **20 s**; VFX `heal_glow` |
+| Activa "Luz Sanadora" | `TEAM_HEAL` 6 (heroes-48: antes 8): los héroes vivos de su sala recuperan **6** de vida al instante; cooldown **20 s**; VFX `heal_glow` |
 | Mejoras | Salmo (+1 Plegaria) / Hábito Grueso (+6 vida) a nivel 3; Luz Mayor (+4) / Vigilia (−5 s) a nivel 5 |
 
 Los efectos nuevos se agregan al final de `AbilityData.Effect` (los `.tres` guardan el número); `is_active()` mira `ACTIVE_EFFECTS`. Test: `test_heroes_nuevos`.

@@ -82,11 +82,39 @@ func _host_side() -> void:
 			hero = h
 	await _wait(func() -> bool: return hero.current_zone_id != start, "host moved the client's hero")
 	await _wait(func() -> bool: return not net.pings.is_empty(), "a ping round trip measured")
+	var zoo := _shooting_gallery(main2d, start, hero.current_zone_id)
 	# Reconnection: the client leaves; its hero goes to the host; it comes back.
 	await _wait(func() -> bool: return net.players.size() == 1, "client left mid-run")
 	_expect(net.owns(client_hero, 1) or net.hero_owner.get(client_hero, 0) == 0, "orphan hero handed to the host (or ownerless)")
+	for node: Node in zoo:
+		if is_instance_valid(node):
+			node.queue_free()
 	await _wait(func() -> bool: return net.players.size() == 2, "client rejoined")
 	await _wait(func() -> bool: return net.hero_owner.get(client_hero, 1) != 1, "hero given back to the returning player")
+
+
+## heroes-48: a Ballesta in the start room and two harmless Calabaceros: one for it, one by the heroes.
+func _shooting_gallery(main2d: Node, start: String, heroes_zone: String) -> Array:
+	var zone: RoomZone = main2d.room_manager.get_zone_node(start)
+	var ballesta: Building = null
+	for i in 12:
+		var slot := zone.get_slot(i)
+		if slot and slot.is_empty() and slot.slot_type == BuildingSlot.SlotType.MINOR:
+			ballesta = slot.build(Building.BuildingType.BALLESTA)
+			break
+	_expect(ballesta != null, "host built a Ballesta")
+	main2d.net_sync.send_full_state()
+	var out: Array = []
+	for zone_id in [start, heroes_zone]:
+		var pumpkin := EnemyManager.ENEMY_SCENE.instantiate() as Enemy
+		main2d.enemy_manager._enemies_root.add_child(pumpkin)
+		pumpkin.setup(main2d.room_manager.get_center(zone_id) + Vector2(90, 0))
+		pumpkin.slot = 900 + out.size()
+		pumpkin.configure(Enemy.Variant.SWARM, zone_id, 100000.0, 0.0, load("res://resources/enemies/pumpkin.tres"))
+		pumpkin.ai_timer.stop()
+		main2d.enemy_manager._enemies.append(pumpkin)
+		out.append(pumpkin)
+	return out
 
 
 func _check_report(path: String) -> void:
@@ -112,6 +140,9 @@ func _check_report(path: String) -> void:
 	if str(report.get("fog_zone", "")) != "":
 		_expect(refusals.size() >= 2 and refusals[1][1] == "Sala sin descubrir", "the host refused a client move into the fog: %s" % [refusals])
 		_expect(report.get("fog_hero_zone_after") == report.get("fog_hero_zone_before"), "the refused fog move still moved the hero")
+	_expect(report.get("pumpkin_puppet", false), "the client sees the host's Calabacero")
+	_expect(int(report.get("projectiles_seen", 0)) > 0, "the client sees its shot fly")
+	_expect(report.get("aim_seen", false), "the client sees the Ballesta turn to its target")
 	_expect(report.get("rejoin_owns", false), "after rejoining the client owns its hero again")
 	_expect((report.get("rejoin_revealed", []) as Array).size() == (report.get("revealed", []) as Array).size(), "rejoin gets the discovered rooms")
 

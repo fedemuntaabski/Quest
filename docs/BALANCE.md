@@ -1,31 +1,44 @@
 # BALANCE.md — estado actual
 
-Números vigentes del balance (al cierre de juego-45). Salen de `tools/BalanceSim.gd` sobre los `.tres` y las fórmulas reales; `tests/test_balance.gd` los convierte en asserts. Historial por sesión (tablas, barridos, «qué pasaría si», decisiones del dueño): `docs/archive/BALANCE_HISTORIA.md`. CSV en `docs/balance/` (`.gdignore`).
+Números vigentes del balance (al cierre de heroes-48). Salen de `tools/BalanceSim.gd` sobre los `.tres` y las fórmulas reales; `tests/test_balance.gd` los convierte en asserts. Historial por sesión (tablas, barridos, «qué pasaría si», decisiones del dueño): `docs/archive/BALANCE_HISTORIA.md`. CSV en `docs/balance/` (`.gdignore`).
 
 ```
 godot --headless --path . --script res://tests/test_balance.gd                     # objetivos como asserts (~20 s)
-godot --headless --path . --script res://tests/tools/sweep.gd -- [corridas] [tag] [play json] [columnas]
+godot --headless --path . --script res://tests/tools/sweep.gd -- [corridas] [tag] [play json] [columnas] [data json] [by_party]
 godot --headless --path . --script res://tools/balance_sim.gd -- after             # tablas por héroe/enemigo → docs/balance/after_*.csv
 ```
 
-`sweep.gd`: pares (media de 6), tríos (co-op 3, media de 4) y los 4 (co-op 4), Normal y Difícil; 200 corridas por defecto (~1 min). `tag` escribe `docs/balance/<tag>_runs.csv` (`-` = no). El json acepta las claves de `BOSS_PLAY` más `"towers": false` y `"boss_near": x`. Columnas: `clave@pisos` separadas por coma (por defecto `win_rate@1/2/3/4/5`; p. ej. `win_rate@3/4/5,towers@1/3/5,dmg_by_towers_pct@1/3/5,relic_hp_end@3/5`).
+`data json` (heroes-48) = «qué pasaría si» sobre los `.tres` sin tocarlos (`{"characters/ranger.base_hp": 23}`); `by_party` = una fila por par, solo Normal. `sweep.gd`: pares (media de 6), tríos (co-op 3, media de 4) y los 4 (co-op 4), Normal y Difícil; 200 corridas por defecto (~1 min). `tag` escribe `docs/balance/<tag>_runs.csv` (`-` = no). El json acepta las claves de `BOSS_PLAY` más `"towers": false` y `"boss_near": x`. Columnas: `clave@pisos` separadas por coma (por defecto `win_rate@1/2/3/4/5`; p. ej. `win_rate@3/4/5,towers@1/3/5,dmg_by_towers_pct@1/3/5,relic_hp_end@3/5`).
 
-## Victoria por piso (publicado, personajes-46)
+## Victoria por piso (publicado, heroes-48)
 
-200 corridas, `sweep.gd` con el play por defecto (CSV `docs/balance/personajes46_defecto_runs.csv`). Con 6 héroes los grupos son todos los pares (15), tríos (20) y grupos de 4 (15); «pares 4» = los 6 pares de los 4 héroes de antes, para comparar con la tabla de juego-45 (en `BALANCE_HISTORIA.md`: 0-2 puntos de diferencia). Los pisos 2-4 suman al Calabacero y al Curandero. % de corridas que ganan el piso 1 / 2 / 3 / 4 / 5:
+200 corridas, `sweep.gd` con el play por defecto (CSV `docs/balance/heroes48_defecto_runs.csv`; la tabla de personajes-46 está en `BALANCE_HISTORIA.md`). Grupos: todos los pares (15), tríos (20) y grupos de 4 (15); «pares 4» = los 6 pares de los 4 héroes de antes. % de corridas que ganan el piso 1 / 2 / 3 / 4 / 5:
 
-| Dificultad | Grupo | Victoria 1/2/3/4/5 (%) |
-|---|---|---|
-| Normal | pares 4 | 100 / 100 / 73 / 69 / 56 |
-| Normal | pares (15) | 100 / 100 / 63 / 59 / 42 |
-| Normal | tríos (co-op 3) | 100 / 100 / 95 / 88 / 62 |
-| Normal | de a 4 (co-op 4) | 100 / 100 / 100 / 100 / 84 |
-| Difícil | pares 4 | 100 / 100 / 73 / 65 / 34 |
-| Difícil | pares (15) | 100 / 100 / 63 / 56 / 25 |
-| Difícil | tríos (co-op 3) | 100 / 100 / 92 / 77 / 26 |
-| Difícil | de a 4 (co-op 4) | 100 / 100 / 100 / 95 / 38 |
+| Dificultad | Grupo | Antes (personajes-46) | Ahora (heroes-48, opción A) |
+|---|---|---|---|
+| Normal | pares 4 | 100 / 100 / 73 / 69 / 56 | 100 / 100 / 73 / 69 / 56 |
+| Normal | pares (15) | 100 / 100 / 63 / 59 / 42 | 100 / 100 / 70 / 66 / 51 |
+| Normal | tríos (co-op 3) | 100 / 100 / 95 / 88 / 62 | 100 / 100 / 98 / 94 / 71 |
+| Normal | de a 4 (co-op 4) | 100 / 100 / 100 / 100 / 84 | 100 / 100 / 100 / 100 / 87 |
+| Difícil | pares 4 | 100 / 100 / 73 / 65 / 34 | 100 / 100 / 73 / 65 / 34 |
+| Difícil | pares (15) | 100 / 100 / 63 / 56 / 25 | 100 / 100 / 69 / 62 / 31 |
+| Difícil | tríos (co-op 3) | 100 / 100 / 92 / 77 / 26 | 100 / 100 / 97 / 86 / 31 |
+| Difícil | de a 4 (co-op 4) | 100 / 100 / 100 / 95 / 38 | 100 / 100 / 100 / 97 / 42 |
 
-Por héroe (`test_balance`, 50 corridas, grupos de 2 a 4): distancia a la media de victorias en puntos. Normal: Guerrero +3,4, Mago −0,3, Pícaro +1,5, Paladín −0,5, Ballestero −4,3, Clériga +0,2. Difícil: +3,1 / −1,0 / +1,2 / +0,2 / −5,0 / +1,5 (tope 10). Los pares con Ballestero o Clériga ganan menos en los pisos 3-5 (por eso «pares (15)» queda debajo de «pares 4»): ver el próximo /goal.
+Por héroe (`test_balance`, 50 corridas, grupos de 2 a 4), puntos contra la media. Normal: Guerrero +2,3, Mago −1,3, Pícaro +0,9, Paladín −0,8, Ballestero −1,2, Clériga +0,1. Difícil: +2,3 / −1,5 / +0,4 / −1,0 / −1,5 / +1,2 (tope 10).
+
+### Opciones de heroes-48 (Ballestero y Clériga)
+
+Meta: Normal pares (15) a 5 puntos o menos de pares 4. Todas con el Ballestero en 3 de daño y alcance 200; pisos 3/4/5, 200 corridas (`sweep.gd -- 200 - '{}' 'win_rate@1/3/4/5' '<data json>' by_party`; `test_balance` con `tests/tools/balance_con.gd`). El piso 1 da 100 en todas.
+
+| Opción | Pares (15) | warrior+ranger | mage+ranger | rogue+ranger | tank+ranger | ranger+cleric | warrior+cleric | mage+cleric | rogue+cleric | tank+cleric | De a 4 (piso 5) | `test_balance` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Antes | 63/59/42 | 55/52/26 | 50/49/28 | 55/52/32 | 42/38/18 | 45/44/15 | 75/70/48 | 51/49/29 | 70/69/58 | 62/54/38 | 84 | OK |
+| **A (aplicada, elegida por el dueño)**: Ballestero vida 29, cada 0,8 s; Clériga vida 30, Luz 6 | 70/66/51 | 74/73/58 | 62/59/41 | 74/69/57 | 62/57/33 | 63/61/45 | 79/74/55 | 55/51/35 | 74/73/63 | 67/61/39 | 87 | OK |
+| B: 30, 0,8 s; Clériga 31, Plegaria cada 3,5 s | 71/67/52 | 77/75/59 | 66/62/43 | 75/69/57 | 63/57/35 | 66/64/52 | 87/82/64 | 56/52/36 | 76/75/65 | 67/62/42 | 89 | OK |
+| C: 31, 0,85 s; Clériga 32, Luz 6 | 71/67/51 | 74/72/55 | 61/59/40 | 74/68/56 | 61/56/33 | 65/64/48 | 85/80/61 | 56/52/36 | 76/74/66 | 67/62/42 | 88 | OK |
+
+No llegan a la meta: 23 + 0,8 s + Red 6 s → 66/63/47; lo mismo + Plegaria 2,5 s + Luz 10 → 68/64/49; 26 + 0,8 s + Clériga 27 → 69/65/49; 28/29 + Red 6 s + Luz 7 → 70/66/50. Llegan pero rozan el tope de 0,90 de a 4: 28/29 (OK justo), 29/30 sin tocar la Luz (falla), 27/28 + Plegaria 2,5 s (falla). Alargar la Red de Caza casi no mueve el modelo.
 
 Modelo de lo nuevo (personajes-46): Plegaria y Luz Sanadora como vida por segundo que se resta del daño recibido mientras pelean juntos; Red de Caza como enemigos más lentos al acercarse (solo le sirve a un héroe a distancia); Botín de Caza, 1 Hierro por enemigo que remata ese héroe; el Calabacero pega su disparo cada `shot_interval` sin aproximación; el Curandero cura al resto de la oleada mientras vive (se pelea último). `armor_ehp_mult` cuenta el disparo del Calabacero.
 

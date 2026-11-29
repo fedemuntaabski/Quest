@@ -19,6 +19,8 @@ var source: HitboxComponent
 var damage: int = 0
 var speed: float = 900.0
 var color: Color = Color.WHITE
+## heroes-48 (co-op client): a drawn-only shot flying to this point (no target, no hit); INF = a real one.
+var to_point := Vector2.INF
 var _life := 0.0
 var _dir := Vector2.RIGHT
 
@@ -35,17 +37,30 @@ static func fire(parent: Node, from: Vector2, p_target: HurtboxComponent, p_sour
 	projectile.z_index = 40
 	parent.add_child(projectile)
 	projectile.global_position = from
+	if is_instance_valid(p_target):
+		NetSync.broadcast("shot", {"from": from, "to": p_target.global_position, "speed": p_speed, "color": p_color})
+	return projectile
+
+
+## Client side of a host's shot (NetSync "shot"): only drawn.
+static func show_shot(parent: Node, from: Vector2, to: Vector2, p_speed: float, p_color: Color) -> Projectile:
+	var projectile := fire(parent, from, null, null, 0, p_speed, p_color)
+	projectile.to_point = to
 	return projectile
 
 
 func _process(delta: float) -> void:
 	_life += delta
-	if not is_instance_valid(target) or _life > MAX_LIFE:
+	var ghost := to_point != Vector2.INF
+	if not (ghost or is_instance_valid(target)) or _life > MAX_LIFE:
 		queue_free()
 		return
-	var to := target.global_position - global_position
+	var to := (to_point if ghost else target.global_position) - global_position
 	if to.length() <= maxf(HIT_DIST, speed * delta):
-		_land()
+		if ghost:
+			queue_free()
+		else:
+			_land()
 		return
 	_dir = to.normalized()
 	global_position += _dir * speed * delta

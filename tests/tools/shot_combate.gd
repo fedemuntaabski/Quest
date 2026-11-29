@@ -79,6 +79,26 @@ func _report(main2d: Node) -> void:
 		if enemy and enemy.is_alive():
 			var target = enemy.selector.current.node if enemy.selector.current else null
 			points.append(["%s->%s%s" % [enemy.type.resource_path.get_file().get_basename(), target.name if target else "-", " (hits %s)" % enemy.target_building.name if enemy.current_state == Enemy.State.ATTACKING and enemy.target_building else ""], enemy.global_position])
+	# heroes-48: an enemy standing still out of reach of what it is after (its Obra when it hits one).
+	var idle_far := 0
+	for node in main2d.enemy_manager._enemies_root.get_children():
+		var enemy := node as Enemy
+		if enemy == null or not enemy.is_alive():
+			continue
+		var goal := Vector2.INF
+		var reach := enemy.attack_range + 2.0
+		var target = enemy.selector.current.node if enemy.selector.current else null
+		if enemy.current_state == Enemy.State.ATTACKING and enemy.target_building:
+			goal = enemy.target_building.global_position
+		elif target is Player:
+			goal = (target as Player).body_position()
+			reach = enemy.type.shot_range if enemy.type.special == EnemyType.Special.RANGED else maxf(reach, Enemy.RING_RADIUS + 2.0)
+		elif target is Relic:
+			goal = (target as Relic).get_target_position()
+		if goal != Vector2.INF and not enemy.is_moving() and enemy.global_position.distance_to(goal) > reach:
+			idle_far += 1
+			print("  QUIETO LEJOS: %s at %.0f px of its target (reach %.0f)" % [enemy.type.id, enemy.global_position.distance_to(goal), reach])
+	print("  enemies standing still far from their target: %d" % idle_far)
 	for a in points:
 		var nearest := INF
 		for b in points:

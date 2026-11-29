@@ -89,8 +89,10 @@ func _on_hp_changed(_current: int, _max: int) -> void:
 
 ## personajes-46 (owner's pick of 2 mockups, "Libro abierto"): a menu frame with two columns, the
 ## hero, Atributos and Habilidades on the left; level-up, Curar, class perks and Equipo on the right.
-const PANEL_WIDTH := 1000.0
-const COLUMN_WIDTH := 470.0
+const PANEL_WIDTH := 1380.0
+const COLUMN_WIDTH := 660.0
+## heroes-48: base size of the Atributos table, the level rows and the ability texts (13.3 px on a 720 screen).
+const BODY_FONT := 20
 
 
 func _build() -> void:
@@ -433,6 +435,7 @@ func _cell(parent: Control, text: String, color: Color) -> void:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", Accessibility.font(BODY_FONT))
 	parent.add_child(label)
 
 
@@ -473,6 +476,7 @@ func _rebuild_abilities() -> void:
 		var description: String = abilities.describe(ability) if abilities else ability.format_description()
 		text.text = "%s — %s\n%s" % [entry[1], ability.display_name, description]
 		text.add_theme_color_override("font_color", QuestPalette.PARCHMENT_LIGHT)
+		text.add_theme_font_size_override("font_size", Accessibility.font(BODY_FONT))
 		row.add_child(text)
 		_ability_rows.add_child(row)
 

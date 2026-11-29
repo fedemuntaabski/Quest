@@ -183,6 +183,9 @@ func _test_rules() -> void:
 	_expect(raider.selector.select(rm).node == hero or raider.selector.select(rm).node == other, "raider: provoked -> goes for a hero")
 
 	# Hysteresis: the chased hero is kept until it leaves reach * drop_range_mult.
+	# heroes-48: alone, or the fair share of hunters (heroes-47, aggro_hero) sends it to the other hero.
+	for node in get_nodes_in_group("enemies"):
+		node.remove_from_group("enemies")
 	var hunter := _enemy(main2d, "skelet", home)
 	var center := rm.get_center(home)
 	_place(hero, home, center + Vector2(100, 0))
@@ -192,7 +195,7 @@ func _test_rules() -> void:
 	_place(other, home, center + Vector2(50, 0))
 	hunter.selector.reevaluate()
 	_expect(hunter.selector.current.node == hero, "hunter: should keep the chased hero while it is valid")
-	_place(hero, home, center + Vector2(hunter.aggro_range * 1.3, 0))
+	_place(hero, home, center + Vector2(hunter.aggro_range * 1.4, 0))  # the body stands up to 25 px off its zone point
 	hunter.selector.reevaluate()
 	_expect(hunter.selector.current.node == other, "hunter: should drop a hero beyond reach * drop_range_mult")
 
