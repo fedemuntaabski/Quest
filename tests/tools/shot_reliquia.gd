@@ -43,6 +43,7 @@ func _initialize() -> void:
 	relic.take_damage(4)
 	await _frames(2)
 	await _shot("reliquia_golpeada", 0)
+	await _hud_hit(main2d)
 
 	for group in rm.get_group_ids():
 		main2d.door_turn_system.reveal_room(group)
@@ -81,6 +82,17 @@ func _initialize() -> void:
 	await _shot("objetos", 60)
 	paused = false
 	quit()
+
+
+## balance-51: the Relic hit with the camera far away, only the HUD tells.
+func _hud_hit(main2d: Node) -> void:
+	var rooms: Array = main2d.room_manager.get_group_ids()
+	_look(main2d, rooms[rooms.size() - 1], 1.0)
+	main2d.relic.take_damage(4)
+	await _shot("hud_golpe", 2)
+	root.get_node("SettingsManager").text_scale = 1.5
+	await _shot("hud_golpe_letra15", 10)
+	root.get_node("SettingsManager").text_scale = 1.0
 
 
 func _look(main2d: Node, zone_id: String, zoom: float) -> void:

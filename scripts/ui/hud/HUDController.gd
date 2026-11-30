@@ -307,12 +307,14 @@ func _add_relic_alert() -> void:
 	var relic := ManagerLocator.get_relic()
 	if relic:
 		relic.under_attack_changed.connect(set_relic_alert)
+		relic.hit_taken.connect(stat_panel.show_embers_loss)
 
 
 func set_relic_alert(active: bool) -> void:
 	if _alert_tween:
 		_alert_tween.kill()
 	relic_alert.visible = active
+	stat_panel.set_embers_alert(active)
 	if not active:
 		return
 	relic_alert.modulate.a = 1.0

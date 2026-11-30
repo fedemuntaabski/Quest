@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_check_upgrade_config()
 	_check_building_text()
 	await _check_live()
+	await _check_relic_hit()
 	for failure in failures:
 		printerr("FAIL: ", failure)
 	print("test_hud_ui: %s (%d failures)" % ["OK" if failures.is_empty() else "FAILED", failures.size()])
@@ -65,6 +66,40 @@ func _check_building_text() -> void:
 	_expect(Building.describe_effect(Building.BuildingType.BRASERO) == "Ralentiza 50% durante 3 s", "trap effect text: %s" % Building.describe_effect(Building.BuildingType.BRASERO))
 	for type in Building.CATALOG:
 		_expect(str(Building.CATALOG[type]["description"]) != "", "missing description for %s" % Building.BuildingType.keys()[type])
+
+
+## balance-51: a hit on the Relic shows on the Brasas counter (the camera may be far away): the number blinks and a
+## "-1" sits next to it until the attack ends; "Reducir destellos" keeps it steady.
+func _check_relic_hit() -> void:
+	var settings := root.get_node("SettingsManager")
+	root.get_node("ResourceManager").reset_resources(0, 0, 0, 40)
+	var main2d := (load(MAIN2D_PATH) as PackedScene).instantiate()
+	main2d.force_fallback_layout = true
+	root.add_child(main2d)
+	await process_frame
+	var hud := (load(HUD_PATH) as PackedScene).instantiate()
+	root.add_child(hud)
+	await process_frame
+	var number: Label = hud.stat_panel.amount_labels["embers"]
+	var was: bool = settings.reduce_flashes
+	for reduced: bool in [false, true]:
+		settings.reduce_flashes = reduced
+		main2d.relic.take_damage(4)
+		var loss := number.get_node_or_null("Loss") as Label
+		_expect(loss != null and loss.visible and loss.text == "-1", "a hit on the Relic shows '-1' by the Brasas (reduce_flashes %s)" % reduced)
+		var lowest := 1.0
+		var end := Time.get_ticks_msec() + 500
+		while Time.get_ticks_msec() < end:
+			await process_frame
+			lowest = minf(lowest, number.self_modulate.a)
+		_expect((lowest < 0.6) != reduced, "reduce_flashes %s: the Brasas number's alpha went down to %.2f" % [reduced, lowest])
+		_expect(number.get_theme_color("font_color") == QuestPalette.BLOOD_LIGHT, "the Brasas number turns red while the Relic is hit (reduce_flashes %s)" % reduced)
+		main2d.relic._set_under_attack(false)
+		_expect(loss != null and not loss.visible and is_equal_approx(number.self_modulate.a, 1.0) and number.get_theme_color("font_color") != QuestPalette.BLOOD_LIGHT, "the counter is back to normal after the attack (reduce_flashes %s)" % reduced)
+	settings.reduce_flashes = was
+	hud.queue_free()
+	main2d.queue_free()
+	await process_frame
 
 
 ## Boots Main2d (hero registers with PlayerStats) + HUD like Main.gd does.

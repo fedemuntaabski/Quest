@@ -68,7 +68,12 @@ func _test() -> void:
 	_expect(most > 4, "a wave of weak enemies must bring more than 4 (%d)" % most)
 	_expect(not strong_waves_grew, "a wave of strong enemies must not grow")
 	var roll: DoorRollConfig = fm.config.door_roll
-	var cap := int(roll.get("max_extra_per_room")) if "max_extra_per_room" in roll else 0
+	var cap := roll.max_extra_per_room(1)
+	var by_floor := DoorRollConfig.new()  # balance-51: one entry per floor, the last one rules past the end
+	by_floor.strength_budget_by_floor = PackedFloat32Array([1.25, 1.0])
+	by_floor.max_extra_by_floor = PackedInt32Array([2, 1])
+	_expect(by_floor.strength_budget(1) == 1.25 and by_floor.strength_budget(2) == 1.0 and by_floor.strength_budget(9) == 1.0, "strength_budget by floor")
+	_expect(by_floor.max_extra_per_room(1) == 2 and by_floor.max_extra_per_room(2) == 1 and by_floor.max_extra_per_room(9) == 1, "max_extra_per_room by floor")
 	_expect(cap > 0 and most <= 4 + 2 * cap, "extras per room: %d, most %d" % [cap, most])
 
 	# One type alone: its strength is the mean, so only the config's margin grows the wave.

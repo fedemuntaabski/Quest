@@ -10,6 +10,11 @@ extends SceneTree
 ## Heroes and Relic get a huge HP pool (stability, not balance).
 ##   godot --headless --path . --script res://tests/tools/soak_runs.gd -- [seeds=20]
 
+## balance-51, raid arrival (docs/BALANCE_MODELO.md): opens each floor's doors one by one with harmless heroes in the room
+## just opened, no Obras, and times every raider from its birth to its first hit on the Relic left in the start room
+## (game seconds). Prints one line per floor and "raw" lists. Run it with --headless --fixed-fps 60.
+##   godot --headless --fixed-fps 60 --path . --script res://tests/tools/soak_runs.gd -- <seeds> raid [first seed]
+
 const MAIN_PATH := "res://scenes/Main.tscn"
 const SLOT := 92
 const FIGHT_SEC := 4.0
@@ -35,6 +40,11 @@ func _initialize() -> void:
 	await _frames(20)
 	var save := root.get_node("SaveManager")
 	save.load_game(SLOT)
+	if args.size() > 1 and args[1] == "raid":
+		await _raid(seeds, int(args[2]) if args.size() > 2 else 0)
+		save.delete_save(SLOT + 100 + int(args[2]) if args.size() > 2 else SLOT + 100)
+		quit()
+		return
 	for s in seeds:
 		var t0 := Time.get_ticks_msec()
 		var floors := await _play_run(1000 + s * 7919)
@@ -63,6 +73,73 @@ func _initialize() -> void:
 		printerr("FAIL: ", failure)
 	print("soak_runs: %s (%d failures) frame %s" % ["OK" if failures.is_empty() else "FAILED", failures.size(), _report["frame"]])
 	quit(0 if failures.is_empty() else 1)
+
+
+const RAID_TIMEOUT_SEC := 60.0
+
+
+func _raid(seeds: int, first: int) -> void:
+	root.get_node("SaveManager").load_game(SLOT + 100 + first)  # processes run side by side
+	for f in range(1, 6):
+		var times: Array[float] = []
+		var born := [0, 0]  # raiders, every enemy of the door waves
+		for s in range(first, first + seeds):
+			root.get_node("GameSession").set_selection(["warrior", "mage"] as Array[String])
+			seed(1000 + s * 7919)
+			await _main.start_gameplay(f)
+			await _frames(5)
+			await _raid_floor(times, born)
+			await _main.return_to_main_menu()
+			await _frames(10)
+		print("raid raw floor %d born %d of %d times %s" % [f, born[0], born[1], JSON.stringify(times)])
+
+
+## Appends the seconds birth -> first hit of every raider of the floor that hits.
+func _raid_floor(times: Array[float], born: Array) -> void:
+	var main2d := _main2d()
+	var rm: RoomManager = main2d.room_manager
+	var em: EnemyManager = main2d.enemy_manager
+	var relic: Relic = main2d.relic
+	var raiders: Array[Enemy] = []
+	em.enemy_spawned.connect(func(e: Enemy) -> void:
+		if e.type and not e.type.is_boss:
+			born[1] += 1
+		if e.type and BalanceSim._goes_for_relic(e.type):
+			raiders.append(e))
+	var opened := true
+	while opened:
+		opened = false
+		for door in rm.get_all_doors():
+			if door.is_open or not rm.is_zone_revealed(door.from_zone_id):
+				continue
+			main2d.door_turn_system.open_room(door.target_room_id)
+			door.disable_door()
+			opened = true
+			for hero: Player in main2d.heroes:
+				hero.set_zone(door.target_room_id, rm.get_center(door.target_room_id), main2d.floor_layer)
+				hero.hitbox.set_active(false)
+			for e in em.get_enemies().duplicate():
+				if is_instance_valid(e) and e not in raiders:  # hunters only slow the run down
+					em._enemies.erase(e)
+					e.queue_free()
+			born[0] += raiders.size()
+			var waiting := raiders.duplicate()
+			var sec := [0.0]  # an array: the lambdas below read it live
+			for e: Enemy in raiders:
+				e.attack_timer.timeout.connect(func() -> void:
+					if e in waiting and e.target_relic != null and e.selector.is_raiding() and e._relic_in_range():
+						times.append(snappedf(sec[0], 0.1))
+						waiting.erase(e))
+			while not waiting.is_empty() and sec[0] < RAID_TIMEOUT_SEC:
+				await process_frame
+				sec[0] += root.get_process_delta_time()
+				_tough()
+			for e: Variant in em.get_enemies().duplicate():
+				em._enemies.erase(e)
+				if is_instance_valid(e):
+					e.queue_free()
+			raiders.clear()
+			await _frames(2)
 
 
 func _expect(cond: bool, msg: String) -> void:

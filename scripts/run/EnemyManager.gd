@@ -173,10 +173,11 @@ func _spawn_group(rooms: Array[RoomZone], count: int, source: String) -> int:
 			zones.append(room.zone_id)
 	if spawned == count and spawned > 0 and floor_manager:
 		var roll := _door_roll()
-		var budget := roll.strength_budget * count * floor_manager.config.mean_strength(floor_manager.floor_index)
+		var budget := roll.strength_budget(floor_manager.floor_index) * count * floor_manager.config.mean_strength(floor_manager.floor_index)
+		var max_extra := roll.max_extra_per_room(floor_manager.floor_index)
 		var extras := {}
 		while true:
-			var open := rooms.filter(func(r: RoomZone) -> bool: return int(extras.get(r.zone_id, 0)) < roll.max_extra_per_room)
+			var open := rooms.filter(func(r: RoomZone) -> bool: return int(extras.get(r.zone_id, 0)) < max_extra)
 			if open.is_empty():
 				break
 			var room: RoomZone = open[0]

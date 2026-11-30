@@ -11,6 +11,8 @@ signal relic_clicked(relic: Relic)
 signal hp_changed(current: int, maximum: int)
 ## true on a hit, false UNDER_ATTACK_SEC after the last one (HUD alert).
 signal under_attack_changed(active: bool)
+## A hit took `lost` Brasas (host, and the client's mirror).
+signal hit_taken(lost: int)
 ## A hit took the last Brasa: Main2d applies the usual defeat.
 signal destroyed
 ## It fell with its carrier (true) or a hero took it (false): marker, HUD, minimap.
@@ -117,6 +119,7 @@ func show_hit(lost: int) -> void:
 	embers_lost += lost
 	_play_hit(lost)
 	_set_under_attack(true)
+	hit_taken.emit(lost)
 	_attack_timer.start(UNDER_ATTACK_SEC)
 
 

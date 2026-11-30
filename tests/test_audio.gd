@@ -171,7 +171,7 @@ func _event_alert_tower_hit() -> void:
 	for e in em.get_enemies():  # the doors' invasions may have reached the cap
 		e.queue_free()
 	await process_frame
-	em.floor_manager.config.door_roll.max_extra_per_room = 0  # exactly 1 enemy
+	em.floor_manager.config.door_roll.max_extra_by_floor = PackedInt32Array([0])  # exactly 1 enemy
 	var spawned := [0]
 	await _once(&"alert", func() -> void: spawned[0] = em.spawn_wave(1), "invasion alert")
 	_expect(spawned[0] == 1, "spawn_wave(1) spawned %d (dark rooms: %d)" % [spawned[0], em.get_spawn_rooms().size()])

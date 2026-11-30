@@ -645,6 +645,9 @@ const RUNS := 50
 const BOSS_NEAR_TOWERS := 0.5
 ## Average px walked per room on the carrier's path (half a slot pitch of 64 px cells).
 const ROOM_WALK_PX := MapGenerator.SLOT_PITCH * 64.0 * 0.5
+## balance-51: seconds from a raider's birth to its first hit on the Relic left alone, per floor (mean of 30 seeds,
+## tests/tools/soak_runs.gd raid; no raider was ever born on floor 1, it takes floor 2's).
+const RAID_ARRIVAL_SEC := [7.8, 7.8, 8.0, 7.7, 7.4]
 static var _duel_cache: Dictionary = {}
 static var _towers := true
 static var _boss_near := BOSS_NEAR_TOWERS
@@ -679,7 +682,7 @@ static var _boss_near := BOSS_NEAR_TOWERS
 ## the raiders still up by then and the rest of the wave are fought there (_fight, Relic in play). INF = nobody comes.
 const BOSS_PLAY := {"dodge": 0.5, "dodge_sec": 2.0, "heal": "comida", "rest_first": true, "boss_first": true,
 	"items": true, "free_food": false, "no_doors": 0, "no_extr": 0, "no_boss": 0, "free_levels": false, "players": 0,
-	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": false, "role_ratio": false}
+	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": false, "role_ratio": false, "start_embers": -1, "raider_share": []}
 const RESEARCH_ORDER: Array[String] = ["defense_rifling", "cartography", "dry_tinder", "workshop_tuning", "workshop_bellows"]
 const RESEARCH_PATH := "res://resources/research/research_config.tres"
 ## juego-30: ResearchEntry.Effect -> summed value of the run being simulated (the "research" what-if).
@@ -743,7 +746,7 @@ static func run_rows(runs: int = RUNS, parties: Array = [], levels: Array = [], 
 				acc.append({"played": 0, "won": 0, "dps": 0.0, "lost": 0.0, "iron": 0.0, "food": 0.0, "lore": 0.0, "embers": 0.0, "turns": 0.0, "towers": 0.0, "boss_in": 0.0, "bosses": 0, "boss_won": 0,
 					"die_door": 0, "die_boss": 0, "die_extr": 0, "hp_start": 0.0, "hp_exit": 0.0, "exits": 0, "lvl_gap": 0.0, "food_short": 0.0,
 					"dmg_door": 0.0, "dmg_boss": 0.0, "dmg_extr": 0.0, "fights": 0.0, "heroes": 0.0, "items": 0.0, "research": 0.0,
-					"die_relic": 0, "relic_end": 0.0, "embers_in": 0.0, "tw": 0.0, "tw_all": 0.0})
+					"die_relic": 0, "relic_end": 0.0, "embers_in": 0.0, "lit": 0.0, "tw": 0.0, "tw_all": 0.0})
 			for r in runs:
 				var rng := RandomNumberGenerator.new()
 				rng.seed = hash(["run", party, level.id, r])
@@ -769,7 +772,7 @@ static func run_rows(runs: int = RUNS, parties: Array = [], levels: Array = [], 
 					"dmg_boss_pct": snappedf(a["dmg_boss"] / n * 100.0, 0.1), "dmg_extr_pct": snappedf(a["dmg_extr"] / n * 100.0, 0.1),
 					"items": snappedf(a["items"] / n, 0.1), "research": snappedf(a["research"] / n, 0.1),
 					"dmg_by_towers_pct": snappedf(a["tw"] / maxf(a["tw_all"], 1.0) * 100.0, 0.1),
-					"die_relic": snappedf(a["die_relic"] / n, 0.01), "relic_hp_end": snappedf(a["relic_end"] / n, 0.01),
+					"die_relic": snappedf(a["die_relic"] / n, 0.01), "relic_hp_end": snappedf(a["relic_end"] / n, 0.01), "lit": snappedf(a["lit"] / n, 0.1),
 				})
 	players = 1
 	difficulty = null
@@ -822,6 +825,8 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 	var res := START_RESOURCES.duplicate()
 	for key: String in res:  # juego-25: Main._begin_new_run (Hard starts with x0.75)
 		res[key] = roundi(res[key] * difficulty.start_resource_mult)
+	if int(_play["start_embers"]) >= 0:  # balance-51 what-if: Brasas the run starts with
+		res["embers"] = int(_play["start_embers"])
 	var levels := {}
 	var hp := {}
 	var done := {} if _towers else {"ballesta": true}
@@ -976,6 +981,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 		if cage != "" and _alive(party, hp) and _recruit(party, levels, hp, res, f, layout.map_seed, cage):  # last chance before the exit
 			recruits += 1
 		a["turns"] += turns
+		a["lit"] += lit
 		a["dmg_door"] += damage[0] / maxf(max_total, 1.0)
 		var phase_start: float = damage[0]
 		var died := "die_relic" if relic[0] <= 0.0 else ("" if _alive(party, hp) else "die_door")
@@ -1392,8 +1398,8 @@ static func _roll_wave(f: int, count: int, rng: RandomNumberGenerator, rooms: in
 		if t:
 			out.append(t)
 			strength += t.strength()
-	var budget := cfg.door_roll.strength_budget * count * cfg.mean_strength(f, _play["role_ratio"])
-	for i in mini(rooms * cfg.door_roll.max_extra_per_room, cap - out.size()):
+	var budget := cfg.door_roll.strength_budget(f) * count * cfg.mean_strength(f, _play["role_ratio"])
+	for i in mini(rooms * cfg.door_roll.max_extra_per_room(f), cap - out.size()):
 		var t := _roll_type(pool, f, rng)
 		if t == null or strength + t.strength() > budget + 0.001:
 			break
@@ -1404,7 +1410,9 @@ static func _roll_wave(f: int, count: int, rng: RandomNumberGenerator, rooms: in
 
 static func _roll_type(pool: EnemyPool, f: int, rng: RandomNumberGenerator) -> EnemyType:
 	if pool and _play["role_ratio"]:
-		return pool.roll(rng, EnemyType.Role.RAIDER if rng.randf() < floor_config().raider_ratio(f) else EnemyType.Role.HUNTER)
+		var share: Array = _play["raider_share"]  # balance-51: measured share that is really born a raider (soak_runs raid)
+		var ratio := float(share[f - 1]) if share.size() >= f else floor_config().raider_ratio(f)
+		return pool.roll(rng, EnemyType.Role.RAIDER if rng.randf() < ratio else EnemyType.Role.HUNTER)
 	return pool.roll(rng) if pool else null
 
 
@@ -1487,8 +1495,8 @@ static func _goes_for_relic(type: EnemyType) -> bool:
 
 
 ## juego-44 ("relic_left"): a door wave's raiders go to the Relic left in the start room; only that room's
-## Obras stop them (Pinchos on arrival, working Defensas from the door on). A raider crosses the room
-## (ROOM_WALK_PX at its speed) and then hits the Relic at damage_vs_relic per RELIC_TICK_SEC until it dies
+## Obras stop them (Pinchos on arrival, working Defensas from the door on). A raider takes
+## RAID_ARRIVAL_SEC (measured) to its first hit and then hits the Relic at damage_vs_relic per RELIC_TICK_SEC until it dies
 ## or the Relic breaks. ponytail: the Defensas kill one raider at a time with all their dps (splash
 ## included). juego-45: the party is back after `back` s (relic_back_sec); a raider hits only until then and
 ## the ones still up are returned for the party to fight (Defensa damage before that is not carried over).
@@ -1503,7 +1511,7 @@ static func _raid_relic(wave: Array[EnemyType], f: int, room: Dictionary, relic:
 		var enemy_hp := float(e["hp"])
 		var left_hp := maxf(enemy_hp - spikes, 0.0)
 		t += left_hp / dps if dps > 0.0 else (INF if left_hp > 0.0 else 0.0)
-		var exposure := maxf(minf(t, back) - ROOM_WALK_PX / maxf(float(e["speed"]), 1.0), 0.0)
+		var exposure := maxf(minf(t, back) - RAID_ARRIVAL_SEC[clampi(f, 1, FLOORS) - 1], 0.0)
 		if exposure > 0.0 and relic[0] > 0.0:
 			_burn(relic, res, int(e["relic"]), exposure / RELIC_TICK_SEC)
 		if t > back and back < INF:

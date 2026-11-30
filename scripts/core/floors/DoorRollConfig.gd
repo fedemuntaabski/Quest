@@ -19,9 +19,10 @@ class_name DoorRollConfig
 @export var extra_enemies_per_floor: float = 0.34
 ## reliquia-50: a wave is worth count x the floor's mean strength (FloorConfig.mean_strength) x this. When the rolled
 ## enemies are weaker than that, extras join one by one while they fit, in the room with the least strength.
-@export var strength_budget: float = 1.25
-## Cap of extras per room and wave (0 = no extras); the floor's enemy cap still rules.
-@export var max_extra_per_room: int = 2
+## One entry per floor (index = floor - 1, past the end reuses the last).
+@export var strength_budget_by_floor: PackedFloat32Array = [1.25, 1.25, 1.25, 1.25, 1.25]
+## Cap of extras per room and wave, per floor (0 or empty = no extras); the floor's enemy cap still rules.
+@export var max_extra_by_floor: PackedInt32Array = [2, 2, 2, 2, 2]
 
 @export_group("Reward")
 ## Embers paid by a door that reveals a room: base + growth * (floor - 1), floored.
@@ -42,6 +43,14 @@ func threat_chance(doors_opened: int, floor_index: int) -> float:
 
 func enemy_count(doors_opened: int, floor_index: int) -> int:
 	return maxi(1, base_enemy_count + int(floor(doors_opened / doors_per_extra_enemy)) + int(floor(extra_enemies_per_floor * _steps(floor_index))))
+
+
+func strength_budget(floor_index: int) -> float:
+	return 1.0 if strength_budget_by_floor.is_empty() else strength_budget_by_floor[clampi(floor_index - 1, 0, strength_budget_by_floor.size() - 1)]
+
+
+func max_extra_per_room(floor_index: int) -> int:
+	return 0 if max_extra_by_floor.is_empty() else max_extra_by_floor[clampi(floor_index - 1, 0, max_extra_by_floor.size() - 1)]
 
 
 func embers_reward(floor_index: int) -> int:
