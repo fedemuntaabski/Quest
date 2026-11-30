@@ -1179,3 +1179,49 @@ Lectura: con 5 s el piso 1 de Normal pares queda en 100 % (≥ 90), así que no 
 | **A+B+C (aplicado)** | 69 / 64 / 50 | 100 / 100 / 88 | 68 / 58 / 29 | 100 / 95 / 44 |
 
 El dueño eligió A+B+C (versión 1.11). En pares sigue 4-5 puntos debajo de la Ballesta: el Saber y el Scriptorium que pide la investigación pesan más que el daño. En co-op 3-4 y en Difícil los 4 ya la supera.
+
+---
+
+# balance-51
+
+Tabla publicada en reliquia-50 (1.15, tipos por peso; la columna «sola» usaba la llegada estimada con `ROOM_WALK_PX`):
+
+200 corridas, `sweep.gd` con el play por defecto (CSV `docs/balance/reliquia50_despues_runs.csv`). Grupos: pares (15), tríos (20) y de a 4 (15); «pares 4» = los 6 pares de los 4 héroes de antes. % de corridas que ganan el piso 1 / 2 / 3 / 4 / 5:
+
+| Dificultad | Grupo | Antes (1.13, `reliquia49_antes`) | Ahora (1.15, `reliquia50_despues`) | Ahora, Reliquia sola |
+|---|---|---|---|---|
+| Normal | pares 4 | 100 / 100 / 73 / 69 / 56 | 100 / 100 / 63 / 59 / 35 | 98 / 92 / 60 / 25 / 8 |
+| Normal | pares | 100 / 100 / 71 / 67 / 52 | 100 / 100 / 65 / 61 / 38 | 97 / 91 / 58 / 25 / 9 |
+| Normal | tríos | 100 / 100 / 98 / 94 / 71 | 100 / 100 / 97 / 87 / 44 | 90 / 62 / 50 / 9 / 3 |
+| Normal | de a 4 | 100 / 100 / 100 / 100 / 87 | 100 / 100 / 100 / 98 / 64 | 71 / 34 / 23 / 2 / 0 |
+| Difícil | pares 4 | 100 / 100 / 73 / 65 / 34 | 100 / 100 / 63 / 50 / 16 | 95 / 84 / 46 / 11 / 1 |
+| Difícil | pares | 100 / 100 / 70 / 63 / 32 | 100 / 100 / 64 / 54 / 17 | 94 / 83 / 48 / 13 / 3 |
+| Difícil | tríos | 100 / 100 / 97 / 86 / 31 | 100 / 100 / 92 / 64 / 11 | 77 / 43 / 29 / 4 / 1 |
+| Difícil | de a 4 | 100 / 100 / 100 / 97 / 42 | 100 / 100 / 98 / 81 / 17 | 56 / 18 / 9 / 1 / 0 |
+
+Ajustes del piso 5 (200 corridas; ninguno mueve el piso 3). «Proporción medida» = `role_ratio` con `raider_share` 0 / 0,076 / 0,059 / 0,098 / 0,116:
+
+| Ajuste (piso 5: Normal pares / de a 4 / Difícil pares) | Por peso | `role_ratio` | Proporción medida |
+|---|---|---|---|
+| Como en 1.15 | 38 / 64 / 17 | 45 / 73 / 25 | 40 / 59 / 20 |
+| 1. `strength_budget` 1,0 en el piso 5 | 43 / 76 / 24 | 47 / 83 / 34 | 40 / 61 / 21 |
+| 2. `max_extra` 1 en los pisos 4 y 5 | 40 / 70 / 19 | 46 / 81 / 27 | 40 / 63 / 22 |
+| 3. +10 Comida al bajar al 5 | 41 / 65 / 19 | 47 / 75 / 27 | 42 / 61 / 22 |
+| 1 + 2 | 44 / 77 / 24 | 48 / 85 / 33 | sin medir |
+| 1 + 3 | 45 / 77 / 25 | 49 / 84 / 35 | 42 / 62 / 23 |
+| 2 + 3 | 42 / 72 / 21 | 47 / 81 / 29 | sin medir |
+| **1 + 2 + 3 (elegida)** | 46 / 79 / 26 | 50 / 85 / 35 | 43 / 66 / 25 |
+
+Arranque (por peso): B, 40 Brasas, 17,7 al final del piso 1 y 5,7 salas encendidas (pares Normal; hoy 17,1 y 4,7), victoria 64 / 61 / 38; C, entera con 20, 17,1 y 4,7, victoria igual. Elegida C.
+
+Dos Brasas por golpe en Difícil, Reliquia sola con la proporción medida, % que pierde por la Reliquia en el piso 5 (pares / tríos / de a 4): 5 / 9 / 12 con 5 s de vuelta y 55 / 58 / 61 con 15 s, contra 0 / 1 / 2 y 16 / 23 / 29 con una. Se borró el multiplicador.
+
+Raid (`soak_runs.gd -- 30 raid`, sin Obras, héroes que no pegan en la sala recién abierta), segundos del nacimiento al primer golpe:
+
+| Piso | Enemigos | Saqueadores | Pegaron | Media | Mín.-máx. |
+|---|---|---|---|---|---|
+| 1 | 119 | 0 (0 %) | 0 | — | — |
+| 2 | 211 | 16 (8 %) | 13 | 7.8 | 6.8-9 |
+| 3 | 375 | 22 (6 %) | 17 | 8.0 | 6.6-10.2 |
+| 4 | 762 | 75 (10 %) | 61 | 7.7 | 6.4-12.3 |
+| 5 | 905 | 105 (12 %) | 91 | 7.4 | 6.3-9.9 |

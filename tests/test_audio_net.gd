@@ -103,6 +103,8 @@ func _host_side() -> void:
 		enemy.queue_free()
 	await process_frame
 	em.floor_manager.config.door_roll.max_extra_by_floor = PackedInt32Array([0])  # exactly 1 enemy
+	for rule: RoomTypeRule in em.floor_manager.config.room_types:  # the only door may lead to a Rest/Prisoner room (seed flake)
+		rule.blocks_spawns = false
 	_expect(em.spawn_wave(1) == 1, "host spawns a wave")
 	await create_timer(0.5).timeout
 	for k in ["door", "light", "build"]:

@@ -268,7 +268,7 @@ Los porcentajes son el peso dentro del pool entero; en la práctica primero se s
 | **Fuente de recursos** | **No**, pero sus golpes gastan Brasas, las mismas que encienden salas: guardar o encender es la decisión. |
 | **Relación con obras y salas** | Indirecta: está en la sala de inicio (encendida gratis por `Main2d`); los RAIDER ignoran las obras; las torres pueden dañar raiders en su rango; el Paladín lo usa como ancla de su pasiva; `ExitIndicator` se pone dorado mientras se lleva. No depende de la luz de ninguna sala. |
 
-**Señales**: barra sobre la gema y 3 grietas al 75 / 50 / 25 % de 40 Brasas, parpadeo, «-1 Brasa» flotante y alerta hasta 1,5 s tras el golpe. Se empieza con 20 Brasas: media barra y dos grietas. Pasa de piso con las Brasas que haya (+10 al bajar).
+**Señales**: barra sobre la gema y 3 grietas al 75 / 50 / 25 % de 40 Brasas (20 en el piso 1), parpadeo, «-1 Brasa» flotante y alerta hasta 1,5 s tras el golpe. Se empieza con 20 Brasas: entera. Mientras le pegan, el número de Brasas del HUD se pone rojo y parpadea con un «-1» encima («Reducir destellos»: rojo fijo). Pasa de piso con las Brasas que haya (+10 al bajar).
 
 **Quién la daña**: los tipos SAQUEADOR (`damage_vs_relic` > 0), 1 golpe por segundo desde `attack_range`, 1 Brasa cada uno; uno solo tarda 40 s en vaciar 40. Nada más la daña.
 
@@ -300,7 +300,7 @@ Común (refactor-2; ver heroes-9 en §1): sin defensa/armadura, 5 niveles (8/11/
 ### Reliquia
 | Vida | Derrota si 0 | Daña | Se recoge | Efecto al recogerla |
 |---|---|---|---|---|
-| las Brasas (entera con 40) | sí, si la última se va por un golpe | saqueadores, 1 Brasa por golpe, nunca en la extracción | sala de inicio, con la salida descubierta | puertas bloqueadas, oleadas cada 5 s, portador ×0,85 |
+| las Brasas (entera con 40; 20 en el piso 1) | sí, si la última se va por un golpe | saqueadores, 1 Brasa por golpe, nunca en la extracción | sala de inicio, con la salida descubierta | puertas bloqueadas, oleadas cada 5 s, portador ×0,85 |
 
 ---
 

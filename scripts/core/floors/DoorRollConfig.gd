@@ -20,9 +20,9 @@ class_name DoorRollConfig
 ## reliquia-50: a wave is worth count x the floor's mean strength (FloorConfig.mean_strength) x this. When the rolled
 ## enemies are weaker than that, extras join one by one while they fit, in the room with the least strength.
 ## One entry per floor (index = floor - 1, past the end reuses the last).
-@export var strength_budget_by_floor: PackedFloat32Array = [1.25, 1.25, 1.25, 1.25, 1.25]
+@export var strength_budget_by_floor: PackedFloat32Array = [1.25, 1.25, 1.25, 1.25, 1.0]
 ## Cap of extras per room and wave, per floor (0 or empty = no extras); the floor's enemy cap still rules.
-@export var max_extra_by_floor: PackedInt32Array = [2, 2, 2, 2, 2]
+@export var max_extra_by_floor: PackedInt32Array = [2, 2, 2, 1, 1]
 
 @export_group("Reward")
 ## Embers paid by a door that reveals a room: base + growth * (floor - 1), floored.

@@ -192,3 +192,14 @@ Desde `session/reliquia-49` (PR #11). Versión 1.15. Cierra lo que quedó de rel
 - **Docs:** `BALANCE.md` recortado (tablas viejas a la historia). Suite: 79 tests, 0 fallos, 169 s; `test_balance` OK.
 - **Justo en el borde:** Normal pares 38 en el piso 5 (mínimo 38).
 - **No visto en ventana real:** nada se jugó a mano; co-op solo por test.
+
+## balance-51 (session/balance-51)
+
+Desde `session/reliquia-50` (PR #12). Versión 1.16. El dueño eligió: proporción medida por defecto, arranque C, los tres ajustes del piso 5 y borrar `relic_hp_mult`.
+- **Raid real:** `soak_runs.gd -- 30 raid` (30 semillas × 5 pisos, 6 procesos). Del nacimiento al primer golpe: 7,8 / 8,0 / 7,7 / 7,4 s en los pisos 2-5 (`BalanceSim.RAID_ARRIVAL_SEC`). Hallazgo: nacen 0 / 8 / 6 / 10 / 12 % de saqueadores contra 5 / 20 / 35 / 50 / 60 % configurado, por `raider_min_arrival_sec`; por eso `role_ratio` no tira «como el juego» y el modo por defecto pasó a `role_ratio` + `raider_share` medido. La medición no tiene Obras ni salas encendidas y los héroes no pegan; la proporción se aplica también a la extracción, donde no se midió. Un primer barrido de la proporción medida quedó inválido (`raider_ratio_by_floor` no se usa si hay `run_curve`) y se repitió.
+- **Piso 5:** `strength_budget` y `max_extra_per_room` por piso en `DoorRollConfig`, `FloorConfig.descent_food` (+10 en el 5). `sweep.gd -- 200`: Normal pares 100/100/66/62/43, de a 4 66, Difícil pares 25; tablas en BALANCE.md y BALANCE_HISTORIA.md. `test_balance` OK (mínimo del piso 5 a 40 %, Difícil piso 5 entre 18 y 35 %).
+- **Reliquia:** entera con 20 en el piso 1 (`relic_full_embers_by_floor`). `test_reliquia_brasas` FAIL («stage 2, bar 0.50») → OK. `relic_hp_mult` borrado: `git grep` vacío fuera de `docs/archive`.
+- **HUD:** `Relic.hit_taken` → `StatPanelUI`: número de Brasas rojo y parpadeando, «-1» encima; «Reducir destellos» lo deja rojo fijo. `test_hud_ui` FAIL → OK. La primera versión (al lado) se leía «9-1»: movido por lo visto en la captura.
+- **Tests:** `test_net_sync` golpea con 11 Brasas (2 grietas). `test_audio_net` fallaba por el mapa al azar (la única puerta daba a una sala sin apariciones): 2 de 6 en 6af4574, sin cambios de esta sesión; ahora 10 de 10 OK.
+- **Capturas:** `capturas/balance-51/{antes,despues}`: barrido (108 + 108), HUD con golpe, inicio. Miradas a tamaño real: inicio (3 tamaños), HUD con golpe y Reliquia golpeada; el resto del barrido en montajes.
+- **No visto en ventana real:** nada se jugó a mano; el «-1» con el menú de Obras abierto; el golpe en un cliente co-op (solo test).

@@ -36,15 +36,21 @@ const HARD_FLOOR4_MAX := 0.7  # juego-28: 0.1 -> 0.2 (11 %); juego-29: 0.4 (28 %
 ## juego-27: +30 Comida on reaching floors 4 and 5, Señor Demonio 150 HP (owner's pick).
 const DESCEND_FOOD := 30
 const DESCEND_FOOD_FROM := 4
+## balance-51 (owner's pick, the three): +10 Comida on reaching floor 5, strength_budget 1.0 there and 1 extra per
+## room on floors 4-5; the Relic is whole with 20 Brasas on floor 1.
+const LAST_FLOOR_FOOD := 10
+const STRENGTH_BUDGET := [1.25, 1.25, 1.25, 1.25, 1.0]
+const MAX_EXTRA := [2, 2, 2, 1, 1]
 const BOSS5_HP := 150
 const NORMAL_REACH5_MIN := 0.3
+const HARD_FLOOR5_MIN := 0.18  # balance-51: 25 % at 200 runs
 const HARD_FLOOR5_MAX := 0.35  # juego-30: 0.05 -> 0.15 (9 % at 200 runs); juego-41: 0.35 (25 %)
 ## juego-28 (owner's pick): Hard's bosses skip its multipliers (Hard pairs floor 3: 10 -> 33 % at
 ## 200 runs) and co-op of 3 / 4 gets +10 / +20 Comida per descent (the four, Normal: floor 4
 ## 31 -> 83 %). Normal pairs stay at 51 / 42 / 19 % (200 runs): these are 50-run floors with margin.
 const HARD_FLOOR3_MIN := 0.55  # juego-29: 0.25 -> 0.35 (45 %); juego-30: 0.5 (62 %); juego-41: 0.55 (71 % at 200 runs)
 const DESCENT_FOOD_BY_PLAYERS := [0, 0, 10, 20]
-const NORMAL_PAIR_FLOORS_MIN := {3: 0.62, 4: 0.55, 5: 0.38}  # juego-30: 66 / 57 / 31 %; juego-41 (Obras, room rewards, heal before the extraction): 72 / 66 / 49 % at 200 runs
+const NORMAL_PAIR_FLOORS_MIN := {3: 0.62, 4: 0.55, 5: 0.4}  # juego-30: 66 / 57 / 31 %; juego-41 (Obras, room rewards, heal before the extraction): 72 / 66 / 49 % at 200 runs
 const FOUR_NORMAL_FLOOR4_MIN := 0.6
 const FOUR_NORMAL_FLOOR5_MAX := 0.9  # juego-41: 0.5 -> 0.9 (83 % at 200 runs)
 ## juego-29 (owner's pick A1 + B): Hard's damage 1.25 -> 1.1 and its start resources x0.75 -> x1
@@ -126,6 +132,10 @@ func _check_food_floor4(rows: Array[Dictionary], level_id: String) -> void:
 	var cfg := BalanceSim.floor_config()
 	_expect(cfg.boss_food_reward == BOSS_FOOD_REWARD and cfg.food_bonus_on_descend == DESCEND_FOOD and cfg.food_bonus_from_floor == DESCEND_FOOD_FROM,
 		"Comida: boss %d, descend %d from floor %d" % [cfg.boss_food_reward, cfg.food_bonus_on_descend, cfg.food_bonus_from_floor])
+	_expect(cfg.food_bonus_last_floor == LAST_FLOOR_FOOD, "Comida on floor 5: +%d" % cfg.food_bonus_last_floor)
+	for f in range(1, 6):
+		_expect(is_equal_approx(cfg.door_roll.strength_budget(f), STRENGTH_BUDGET[f - 1]) and cfg.door_roll.max_extra_per_room(f) == MAX_EXTRA[f - 1],
+			"floor %d: strength budget %.2f, %d extras per room" % [f, cfg.door_roll.strength_budget(f), cfg.door_roll.max_extra_per_room(f)])
 	_expect(cfg.theme(5).boss.base_hp == BOSS5_HP, "floor-5 boss HP %d" % cfg.theme(5).boss.base_hp)
 	_expect(not DifficultyConfig.get_default().get_level("hard").scales_bosses, "juego-28: Hard scales its bosses")
 	_expect(Array(PlayerScaling.get_default().descent_food) == DESCENT_FOOD_BY_PLAYERS, "descent Comida by players %s" % PlayerScaling.get_default().descent_food)
@@ -168,7 +178,7 @@ func _check_food_floor4(rows: Array[Dictionary], level_id: String) -> void:
 	else:
 		_expect(floor3 >= HARD_FLOOR3_MIN, "%s: floor 3 won by %.2f of the pairs" % [level_id, floor3])
 		_expect(floor4 <= HARD_FLOOR4_MAX and floor4 >= HARD_FLOOR4_MIN, "%s: floor 4 won by %.2f of the pairs" % [level_id, floor4])
-		_expect(floor5 <= HARD_FLOOR5_MAX, "%s: floor 5 won by %.2f of the pairs" % [level_id, floor5])
+		_expect(floor5 <= HARD_FLOOR5_MAX and floor5 >= HARD_FLOOR5_MIN, "%s: floor 5 won by %.2f of the pairs" % [level_id, floor5])
 
 
 ## juego-29: offline pairs that free up to 2 prisoners (Normal, BalanceSim "recruit"): they do recruit

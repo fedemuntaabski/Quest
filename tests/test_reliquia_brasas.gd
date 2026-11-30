@@ -29,6 +29,8 @@ func _test() -> void:
 	main2d.force_fallback_layout = true
 	root.add_child(main2d)
 	await process_frame
+	# balance-51 (the owner's pick C): a new run starts with the Relic whole on floor 1.
+	_expect(main2d.relic.crack_stage() == 0 and is_equal_approx(main2d.relic.bar_ratio(), 1.0), "a new run starts with the Relic whole (stage %d, bar %.2f)" % [main2d.relic.crack_stage(), main2d.relic.bar_ratio()])
 	for enemy in main2d.enemy_manager.get_enemies():
 		enemy.queue_free()
 	var relic = main2d.relic  # untyped: the API is new
@@ -93,7 +95,7 @@ func _test() -> void:
 	res.reset_resources(0, 0, 0, 100)
 	relic.take_damage(25)
 	_expect(res.get_resource("embers") == 99, "a hit takes exactly 1 Brasa (%d left of 100)" % res.get_resource("embers"))
-	_expect(relic.full_embers == 40 and cfg.discovery_embers(1) == 8 and cfg.chest_embers == 4, "D: whole with 40, 8 per room, 4 per chest (%d / %d / %d)" % [relic.full_embers, cfg.discovery_embers(1), cfg.chest_embers])
+	_expect(cfg.relic_full_embers(1) == 20 and cfg.relic_full_embers(2) == 40 and cfg.relic_full_embers(5) == 40 and relic.full_embers == 20 and cfg.discovery_embers(1) == 8 and cfg.chest_embers == 4, "D: whole with 20 on floor 1 and 40 from floor 2, 8 per room, 4 per chest (%d / %d / %d)" % [relic.full_embers, cfg.discovery_embers(1), cfg.chest_embers])
 	main2d.extraction_manager.current_phase = ExtractionManager.Phase.EXTRACTION
 	relic.take_damage(25)
 	_expect(res.get_resource("embers") == 99, "the extraction takes no Brasas (%d left of 99)" % res.get_resource("embers"))

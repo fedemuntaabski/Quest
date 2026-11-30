@@ -70,8 +70,8 @@ func _test_difficulty_config() -> void:
 	_expect(cfg.levels.size() == 2, "2 difficulties")
 	var normal := cfg.get_level("normal")
 	var hard := cfg.get_level("hard")
-	_expect(normal.hp_mult == 1.0 and normal.damage_mult == 1.0 and normal.threat_mult == 1.0 and normal.extra_max_enemies == 0 and normal.relic_hp_mult == 1.0 and normal.start_resource_mult == 1.0, "Normal is the identity")
-	_expect(hard.hp_mult > 1.0 and hard.damage_mult > 1.0 and hard.threat_mult > 1.0 and hard.extra_max_enemies > 0 and hard.relic_hp_mult < 1.0 and hard.start_resource_mult == 1.0, "Difícil is harder on every axis but the start (juego-29: x1)")
+	_expect(normal.hp_mult == 1.0 and normal.damage_mult == 1.0 and normal.threat_mult == 1.0 and normal.extra_max_enemies == 0 and normal.start_resource_mult == 1.0, "Normal is the identity")
+	_expect(hard.hp_mult > 1.0 and hard.damage_mult > 1.0 and hard.threat_mult > 1.0 and hard.extra_max_enemies > 0 and hard.start_resource_mult == 1.0, "Difícil is harder on every axis but the start (juego-29: x1)")
 	_expect(cfg.get_level("nope") == normal, "unknown id falls back to Normal")
 	_expect(normal.scales_bosses and not hard.scales_bosses, "juego-28: Hard's bosses skip its multipliers")
 
@@ -86,17 +86,16 @@ func _test_floor_manager() -> void:
 			var fm := FloorManager.new()
 			root.add_child(fm)
 			fm.setup(f, 7)
-			values[id] = [fm.enemy_hp_multiplier(), fm.enemy_damage_multiplier(), fm.threat_chance(4), fm.max_enemies(), -fm.relic_hit_cost(40)]
+			values[id] = [fm.enemy_hp_multiplier(), fm.enemy_damage_multiplier(), fm.threat_chance(4), fm.max_enemies()]
 			_expect(is_equal_approx(fm.enemy_hp_multiplier(true), config.theme(f).hp_mult) and is_equal_approx(fm.enemy_damage_multiplier(true), config.theme(f).damage_mult),
 				"floor %d %s: a boss gets the curve only (%.2f / %.2f)" % [f, id, fm.enemy_hp_multiplier(true), fm.enemy_damage_multiplier(true)])
 			if id == "normal":
 				_expect(is_equal_approx(fm.enemy_hp_multiplier(), config.theme(f).hp_mult), "floor %d normal: HP mult is the curve's" % f)
 				_expect(fm.theme() == config.theme(f), "floor %d: FloorManager.theme()" % f)
 			fm.free()
-		# reliquia-50 (variant D): every hit takes 1 Brasa, so the Relic is as fragile in both.
 		var n: Array = values["normal"]
 		var h: Array = values["hard"]
-		_expect(h[0] > n[0] and h[1] > n[1] and h[3] > n[3] and h[4] <= n[4], "floor %d: hard %s vs normal %s" % [f, h, n])
+		_expect(h[0] > n[0] and h[1] > n[1] and h[3] > n[3], "floor %d: hard %s vs normal %s" % [f, h, n])
 		_expect(h[2] >= n[2] and h[2] <= config.door_roll.max_chance, "floor %d: hard threat %.2f vs %.2f" % [f, h[2], n[2]])
 	session.difficulty = "normal"
 	await process_frame
@@ -110,7 +109,7 @@ func _test_descent_food() -> void:
 	var hud := (load("res://scenes/hud/HUD.tscn") as PackedScene).instantiate() as HUDController
 	root.add_child(hud)
 	await process_frame
-	var expected := {2: 0, 3: 0, 4: config.food_bonus_on_descend, 5: config.food_bonus_on_descend}
+	var expected := {2: 0, 3: 0, 4: config.food_bonus_on_descend, 5: config.food_bonus_on_descend + config.food_bonus_last_floor}
 	for f: int in expected:
 		resources.reset_resources()
 		var before: int = resources.get_resource("food")

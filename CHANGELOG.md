@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## session/balance-51
+- El piso 5 afloja un poco: menos enemigos extra por oleada en los pisos 4 y 5 y +10 de Comida al bajar al 5.
+- La Reliquia empieza entera: en el piso 1 alcanza con 20 Brasas (40 desde el 2).
+- Cuando le pegan a la Reliquia, el número de Brasas se pone rojo y parpadea con un «-1» encima. Versión 1.16: en co-op los dos tienen que tener la misma.
+
 ## session/reliquia-50
 - Cada golpe a la Reliquia quita 1 Brasa; entera son 40. Cada sala descubierta da 8 Brasas y cada cofre 4. Durante la extracción la Reliquia no pierde Brasas.
 - Más enemigos por sala: cuando una oleada sale débil, llegan extras (hasta 2 por sala). Los enemigos de una oleada ya no nacen encimados.

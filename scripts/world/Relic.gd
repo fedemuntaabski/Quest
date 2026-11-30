@@ -38,7 +38,7 @@ const BAR_SIZE := Vector2(44, 6)
 const BAR_TEXT_INTENSITY := 1.3
 const BAR_OFFSET := Vector2(-22, -30)
 
-## Brasas that make it whole: cracks and bar are measured against it (FloorConfig.relic_full_embers).
+## Brasas that make it whole: cracks and bar are measured against it (FloorConfig.relic_full_embers, by floor).
 var full_embers: int = 40
 ## Brasas its hits have burnt this floor (RunState: the client replays the difference).
 var embers_lost: int = 0

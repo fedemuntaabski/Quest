@@ -152,7 +152,8 @@ Co-op real, Steam con dos cuentas y mando físico siguen sin probar (`docs/COOP_
 - Ficha «Libro abierto» a 720 con el mouse: botones de nivel, curar y mejoras.
 
 ## reliquia-50 (por probar a mano)
-- [ ] La partida empieza con 20 Brasas: media barra y dos grietas en la Reliquia. ¿Se entiende o parece que ya la golpearon?
+- [ ] La Reliquia está entera con 20 Brasas en el piso 1 y con 40 desde el 2: ¿confunde verla a la mitad al bajar con 20?
+- [ ] Golpe a la Reliquia con la cámara lejos: ¿se nota el número de Brasas rojo con «-1» arriba? ¿Tapa algo con el menú de Obras abierto?
 - [ ] ¿Se ve «-1 Brasa» cuando un saqueador pega lejos de la cámara? ¿Da tiempo a volver?
 - [ ] Oleadas de puerta con extras (hasta 2 por sala): ¿los pisos 4 y 5 se sienten justos? Normal pares está en 38 % en el piso 5.
 - [ ] En la extracción los saqueadores siguen al portador pero no quitan Brasas: ¿se nota que está a salvo?

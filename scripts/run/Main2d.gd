@@ -323,7 +323,7 @@ func _spawn_relic() -> void:
 	relic = RELIC_SCENE.instantiate() as Relic
 	relic.name = "Relic"
 	relic.global_position = room_manager.get_center(room_manager.get_start_zone_id()) + RELIC_OFFSET
-	relic.full_embers = floor_manager.config.relic_full_embers if floor_manager and floor_manager.config else relic.full_embers
+	relic.full_embers = floor_manager.config.relic_full_embers(floor_manager.floor_index) if floor_manager and floor_manager.config else relic.full_embers
 	add_child(relic)
 	relic.destroyed.connect(_on_player_died)  # same defeat as a dead hero
 

@@ -18,7 +18,6 @@ hp_mult = 1.35
 damage_mult = 1.1
 threat_mult = 1.25
 extra_max_enemies = 2
-relic_hp_mult = 0.8
 scales_bosses = false
 
 [resource]

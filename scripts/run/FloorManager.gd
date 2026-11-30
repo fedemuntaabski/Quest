@@ -60,15 +60,12 @@ func setup(p_floor_index: int, run_seed: int = 0) -> void:
 	QuestLogger.info(QuestLogger.Category.MAP, "Floor %d/%d started (enemy HP x%.2f, dmg x%.2f)." % [floor_index, config.max_floors, enemy_hp_multiplier(), enemy_damage_multiplier()])
 
 
-## Comida paid on reaching this floor: FloorConfig.food_bonus_on_descend (from food_bonus_from_floor)
+## Comida paid on reaching this floor: FloorConfig.descent_food
 ## + PlayerScaling.descent_food for this run's players (juego-28). 0 on floor 1.
 func descent_food() -> int:
 	if floor_index < 2:
 		return 0
-	var food := scaling.food_on_descend(players)
-	if floor_index >= config.food_bonus_from_floor:
-		food += config.food_bonus_on_descend
-	return food
+	return config.descent_food(floor_index) + scaling.food_on_descend(players)
 
 
 ## juego-28: the descent Comida used to raise the counter with no word.
@@ -371,9 +368,9 @@ func max_enemies() -> int:
 	return config.max_enemies(floor_index) + difficulty.extra_max_enemies + scaling.extra_enemies(players)
 
 
-## Brasas a hit of `damage` on the Relic takes (reliquia-49); a tougher Relic (difficulty, players) loses fewer.
+## Brasas a hit of `damage` on the Relic takes (reliquia-49).
 func relic_hit_cost(damage: int) -> int:
-	return config.relic_hit_cost(damage, difficulty.relic_hp_mult * scaling.relic_hp(players))
+	return config.relic_hit_cost(damage)
 
 
 func carrier_speed_mult() -> float:

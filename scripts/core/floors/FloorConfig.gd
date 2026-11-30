@@ -21,6 +21,8 @@ class_name FloorConfig
 @export var food_bonus_on_descend: int = 0
 ## juego-27: first floor that pays food_bonus_on_descend (2 = every descent).
 @export var food_bonus_from_floor: int = 2
+## balance-51: added on the last descent (floor max_floors).
+@export var food_bonus_last_floor: int = 10
 ## juego-26: Comida granted when a floor boss dies (floors 3 and 5).
 @export var boss_food_reward: int = 0
 
@@ -79,7 +81,8 @@ class_name FloorConfig
 
 @export_group("Relic")
 ## reliquia-49: the Relic's life is the party's Brasas. Brasas that make it whole (cracks and bar).
-@export var relic_full_embers: int = 40
+## Index = floor - 1, past the end reuses the last: 20 on floor 1 (balance-51), what a run starts with.
+@export var relic_full_embers_by_floor: PackedInt32Array = PackedInt32Array([20, 40])
 ## Brasas a hit takes per point of damage_vs_relic (after floor and type multipliers), at least 1
 ## (0 = always 1, the owner's pick in reliquia-50). No hit takes any during the extraction (Relic.take_damage).
 @export var relic_embers_per_damage: float = 0.0
@@ -234,9 +237,20 @@ func discovery_embers(floor_index: int) -> int:
 	return door_roll.embers_reward(floor_index)
 
 
-## Brasas a hit on the Relic takes (relic_embers_per_damage). `toughness` = difficulty x players.
-func relic_hit_cost(damage: int, toughness: float = 1.0) -> int:
-	var cost := maxi(1, roundi(damage * relic_embers_per_damage / maxf(toughness, 0.01)))
+func relic_full_embers(floor_index: int) -> int:
+	return relic_full_embers_by_floor[clampi(floor_index - 1, 0, relic_full_embers_by_floor.size() - 1)]
+
+
+## Comida paid on reaching `floor_index`, without the players' share (PlayerScaling.descent_food).
+func descent_food(floor_index: int) -> int:
+	if floor_index < 2 or floor_index < food_bonus_from_floor:
+		return 0
+	return food_bonus_on_descend + (food_bonus_last_floor if floor_index == max_floors else 0)
+
+
+## Brasas a hit on the Relic takes (relic_embers_per_damage).
+func relic_hit_cost(damage: int) -> int:
+	var cost := maxi(1, roundi(damage * relic_embers_per_damage))
 	return mini(cost, relic_max_embers_per_hit) if relic_max_embers_per_hit > 0 else cost
 
 

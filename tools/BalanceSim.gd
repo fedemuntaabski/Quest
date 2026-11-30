@@ -333,11 +333,11 @@ static func relic_rows() -> Array[Dictionary]:
 			for a in arrivals:
 				mean += a
 			rows.append({
-				"floor": f, "enemy": type.id, "relic_embers": cfg.relic_full_embers, "embers_per_hit": cfg.relic_hit_cost(int(e["relic"])),
+				"floor": f, "enemy": type.id, "relic_embers": cfg.relic_full_embers(f), "embers_per_hit": cfg.relic_hit_cost(int(e["relic"])),
 				"arrival_min_s": snappedf(arrivals[0], 0.1) if not arrivals.is_empty() else -1.0,
 				"arrival_mean_s": snappedf(mean / arrivals.size(), 0.1) if not arrivals.is_empty() else -1.0,
-				"destroy_1_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(int(e["relic"])), 1),
-				"destroy_3_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(int(e["relic"])), 3),
+				"destroy_1_s": destroy_sec(cfg.relic_full_embers(f), cfg.relic_hit_cost(int(e["relic"])), 1),
+				"destroy_3_s": destroy_sec(cfg.relic_full_embers(f), cfg.relic_hit_cost(int(e["relic"])), 3),
 			})
 	return rows
 
@@ -519,7 +519,7 @@ static func difficulty_rows() -> Array[Dictionary]:
 				"dmg_mult": snappedf(cfg.enemy_damage_multiplier(f) * level.damage_mult, 0.01),
 				"threat_pct": snappedf(clampf(cfg.door_roll.threat_chance(WAVE_TURN, f) * cfg.threat_multiplier(f) * level.threat_mult, 0.0, cfg.door_roll.max_chance) * 100.0, 0.1),
 				"max_enemies": cfg.max_enemies(f) + level.extra_max_enemies,
-				"relic_hit": cfg.relic_hit_cost(4, level.relic_hp_mult),
+				"relic_hit": cfg.relic_hit_cost(4),
 				"loss_pct": snappedf(loss / HERO_IDS.size() * 100.0, 0.1),
 				"boss": "", "boss_hp": 0, "boss_charge": 0, "boss_ttk_s": 0.0,
 			}
@@ -592,8 +592,8 @@ static func scaling_rows() -> Array[Dictionary]:
 					"loss_pct": snappedf(loss * 100.0, 0.1),
 					"floor_loss_pct": snappedf(floor_loss * 100.0, 0.1),
 					"parity": snappedf(floor_loss / maxf(float(solo[f]), 0.0001), 0.01),
-					"relic_hit": cfg.relic_hit_cost(raider_dmg, level.relic_hp_mult * scaling.relic_hp(p)),
-					"relic_destroy_s": destroy_sec(cfg.relic_full_embers, cfg.relic_hit_cost(raider_dmg, level.relic_hp_mult * scaling.relic_hp(p)), 3) if raider_dmg > 0 else -1.0,
+					"relic_hit": cfg.relic_hit_cost(raider_dmg),
+					"relic_destroy_s": destroy_sec(cfg.relic_full_embers(f), cfg.relic_hit_cost(raider_dmg), 3) if raider_dmg > 0 else -1.0,
 				})
 	players = 1
 	difficulty = null
@@ -645,6 +645,10 @@ const RUNS := 50
 const BOSS_NEAR_TOWERS := 0.5
 ## Average px walked per room on the carrier's path (half a slot pitch of 64 px cells).
 const ROOM_WALK_PX := MapGenerator.SLOT_PITCH * 64.0 * 0.5
+## balance-51 (owner's pick): share of the door enemies really born raiders, same measure. "role_ratio" true +
+## "raider_share" = this, the default; [] = FloorConfig.raider_ratio (what raider_min_arrival_sec mostly turns
+## into hunters); "role_ratio" false = the pool's weights, every table before balance-51.
+const RAIDER_SHARE := [0.0, 0.076, 0.059, 0.098, 0.116]
 ## balance-51: seconds from a raider's birth to its first hit on the Relic left alone, per floor (mean of 30 seeds,
 ## tests/tools/soak_runs.gd raid; no raider was ever born on floor 1, it takes floor 2's).
 const RAID_ARRIVAL_SEC := [7.8, 7.8, 8.0, 7.7, 7.4]
@@ -682,7 +686,7 @@ static var _boss_near := BOSS_NEAR_TOWERS
 ## the raiders still up by then and the rest of the wave are fought there (_fight, Relic in play). INF = nobody comes.
 const BOSS_PLAY := {"dodge": 0.5, "dodge_sec": 2.0, "heal": "comida", "rest_first": true, "boss_first": true,
 	"items": true, "free_food": false, "no_doors": 0, "no_extr": 0, "no_boss": 0, "free_levels": false, "players": 0,
-	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": false, "role_ratio": false, "start_embers": -1, "raider_share": []}
+	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": false, "role_ratio": true, "start_embers": -1, "raider_share": RAIDER_SHARE}
 const RESEARCH_ORDER: Array[String] = ["defense_rifling", "cartography", "dry_tinder", "workshop_tuning", "workshop_bellows"]
 const RESEARCH_PATH := "res://resources/research/research_config.tres"
 ## juego-30: ResearchEntry.Effect -> summed value of the run being simulated (the "research" what-if).
@@ -846,8 +850,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 	for f in range(1, FLOORS + 1):
 		var a: Dictionary = acc[f - 1]
 		a["played"] += 1
-		if f >= maxi(cfg.food_bonus_from_floor, 2):
-			res["food"] += cfg.food_bonus_on_descend  # FloorManager (juego-26)
+		res["food"] += cfg.descent_food(f)  # FloorManager (juego-26)
 		if f >= 2:
 			res["embers"] += cfg.embers_bonus_on_descend  # FloorManager.setup
 			res["food"] += scaling.food_on_descend(players)  # FloorManager.descent_food (juego-28)
@@ -1027,7 +1030,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 			a["towers"] += counts[type]
 		a["tw"] += tw[0]
 		a["tw_all"] += tw[1]
-		a["relic_end"] += clampf(float(res["embers"]) / maxi(cfg.relic_full_embers, 1), 0.0, 1.0)
+		a["relic_end"] += clampf(float(res["embers"]) / maxi(cfg.relic_full_embers(f), 1), 0.0, 1.0)
 		for key in ["iron", "food", "lore", "embers"]:
 			a[key] += res[key]
 		a["items"] += worn.size()
@@ -1484,8 +1487,7 @@ static func _fight(party: Array, levels: Dictionary, hp: Dictionary, wave: Array
 static func _burn(relic: Array, res: Dictionary, damage: int, hits: float) -> void:
 	if hits <= 0.0:
 		return
-	var toughness := (difficulty.relic_hp_mult if difficulty else 1.0) * PlayerScaling.get_default().relic_hp(players)
-	res["embers"] = maxf(res["embers"] - floor_config().relic_hit_cost(damage, toughness) * hits, 0.0)
+	res["embers"] = maxf(res["embers"] - floor_config().relic_hit_cost(damage) * hits, 0.0)
 	if res["embers"] < 0.5:
 		relic[0] = 0.0
 
