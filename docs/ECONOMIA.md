@@ -7,7 +7,7 @@ Cuatro recursos, cada uno con un rol y al menos un sumidero. Números: `docs/arc
 | **Hierro** | Puertas (bono aleatorio), **Forja** (+3/puerta), cofres de sala Botín | Construir obras (costo creciente), **reparar** obras | Construye |
 | **Saber** | Puertas (bono), **Scriptorium** (+3/puerta), sala Élite, pasiva del Mago | **Investigar** (obras y bonos) | Investiga |
 | **Comida** | Puertas (bono), **Granja** (+3/puerta) | **Subir de nivel** héroes (si falta, el doble en Saber), **curar** héroes (`CharacterPopup`) | Nivel y vida |
-| **Brasas** | Puertas (siempre), salas descubiertas, pasiva del Pícaro | **Energizar** salas (costo +2 por sala encendida) | Luz |
+| **Brasas** | Salas descubiertas (8 en el piso 1, +0,5 por piso), cofres (4), +10 al bajar, sala secreta, pasiva del Pícaro | **Encender** salas (costo +2 por sala encendida; siempre deja 1) y los **golpes a la Reliquia** (1 cada uno, no en la extracción) | Luz y vida de la Reliquia |
 
 "Ciclo" = una puerta abierta. El contador `+N` del HUD (`ResourceManager.get_turn_yield`) suma lo que pagan los talleres por ciclo.
 

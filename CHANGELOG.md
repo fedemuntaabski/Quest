@@ -1,7 +1,13 @@
 # CHANGELOG
 
-## session/reliquia-49 (en curso)
-- La Reliquia vive de las Brasas del grupo: cada golpe que recibe quita Brasas y, si un golpe se lleva la última, se pierde. Encender salas nunca gasta la última. Los cofres dan Brasas. (Números provisorios.)
+## session/reliquia-50
+- Cada golpe a la Reliquia quita 1 Brasa; entera son 40. Cada sala descubierta da 8 Brasas y cada cofre 4. Durante la extracción la Reliquia no pierde Brasas.
+- Más enemigos por sala: cuando una oleada sale débil, llegan extras (hasta 2 por sala). Los enemigos de una oleada ya no nacen encimados.
+- La barra de la Reliquia va sobre la gema y el «-1 Brasa» se lee.
+- Carcaj de hueso y Capa de cazador más fuertes; Hábito bendito más débil. Versión 1.15: en co-op los dos tienen que tener la misma.
+
+## session/reliquia-49
+- La Reliquia vive de las Brasas del grupo: cada golpe que recibe quita Brasas y, si un golpe se lleva la última, se pierde. Encender salas nunca gasta la última. Los cofres dan Brasas.
 - Los pasillos que no llevaban a ninguna parte ya no aparecen: la puerta de un lazo se ve y se abre cuando sus dos salas están descubiertas.
 - Cada espacio de equipo vacío muestra el ícono y el color de su tipo; en la Mochila, lo que el héroe no puede llevar se ve apagado y dice por qué.
 - El Bestiario es uno solo para las cuatro ranuras, dice a qué va cada enemigo y tiene una pestaña Objetos.

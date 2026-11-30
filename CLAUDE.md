@@ -4,10 +4,9 @@ Guidance for Claude Code in this repo. **Current state only.** Per-session histo
 
 ## Keeping this file lean
 
-- Target ≤ 19 KB. Add here only what stays true and that a fresh session needs to avoid a mistake: architecture changes, new invariants, new gotchas, removed systems.
-- A session's "what I changed / not verified" goes to `docs/archive/SESSIONS.md` + the topic doc in `docs/` (e.g. `BALANCE.md`). Link the doc from here instead of copying it.
-- When a session changes something described below, **edit the paragraph in place** (don't append a correction elsewhere).
-- Status artifacts / closing `/goal` prompts follow the same rule: they point to the docs, they don't restate this file.
+- Target ≤ 19 KB. Add only what stays true and a fresh session needs to avoid a mistake.
+- A session's "what I changed / not verified" goes to `docs/archive/SESSIONS.md` + its topic doc; link it, don't copy it.
+- When something described below changes, **edit the paragraph in place**.
 
 ## Project overview
 
@@ -33,7 +32,7 @@ python -m gdtoolkit.parser <files.gd>                           # gdparse (not o
 
 Godot on the dev machine: `QUEST_GODOT` (`.claude/settings.json`; `run_tests.sh` reads it). Session ritual and /goal template: skill `quest-sesion`.
 
-Tests are plain `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` per area, one process each via `tests/run_all.gd` (logs in `user://test_logs`; 0 tests run = failure; parallel, so each test that saves uses its own `SLOT`). `tests/support/ErrorProbe.gd` collects engine ERROR/WARNING. `tests/tools/` = real-window screenshots (`shot_*.gd`; `shot_barrido.gd` = every menu/HUD piece at 720p, 1080p, text ×1.5; `shot_mazmorra.gd` = maps; `recorrido_menu.gd` = menu walk with real clicks), benches, net probes, `sweep.gd` (BalanceSim sweep), `soak_runs.gd` (seeds × 5 floors with save/continue). Pause-tree/flow tests boot the real `Main`.
+Tests: `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` per area, one process each via `tests/run_all.gd` (logs in `user://test_logs`; 0 tests run = failure; parallel, so each test that saves uses its own `SLOT`). `tests/support/ErrorProbe.gd` collects engine ERROR/WARNING. `tests/tools/` = real-window screenshots (`shot_*.gd`; `shot_barrido.gd` = every menu/HUD piece, `shot_mazmorra.gd` = maps, `recorrido_menu.gd` = real clicks), benches, net probes, `sweep.gd` (BalanceSim sweep), `soak_runs.gd` (seeds × 5 floors with save/continue). Pause-tree/flow tests boot the real `Main`.
 
 ## Gotchas (read before editing)
 
@@ -44,7 +43,7 @@ Tests are plain `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` pe
 - **Pause tree.** `Main` is `PROCESS_MODE_ALWAYS`; `Main2d` sets itself `PAUSABLE`. Must-run-while-paused nodes set ALWAYS themselves (`PauseMenu`, `GameStateManager`, `NetSync`, overlays, `PauseController` = child 0 of `Main2d`, owns the run clock). The HUD is ALWAYS → anything it does gates on `GameStateManager.is_active()`. Tactical pause = `Engine.time_scale` 0 (owned by `PauseController`, reset in its `_exit_tree` and next to every `get_tree().paused = false`); feedback tweens use `set_ignore_time_scale()`, `GameCamera` uses real time, enemy timers use `Enemy.game_msec()`; gameplay waits use `create_timer(d, false)` (default runs while paused).
 - **Terminal states.** DEAD and VICTORY never replace each other (`GameStateManager._is_over()`); check it before declaring either.
 - **Hurting a hero** only via `Player.take_hit()` (passives/shields). 0 HP = downed and stays 0 (`StatBalance.apply_hp_delta`); only `revive_hero` brings one back.
-- **Co-op authority.** Every player action goes through `NetCommands.request(cmd, args)` (offline/host runs `_cmd_<name>` directly; clients RPC, host validates). Shared mutators are guarded by `Net.is_authority()`; clients only apply `NetSync` snapshots/events and `RunState`. **Bump `application/config/version` in `project.godot` (now 1.14) whenever commands, `RunState` keys or numbers both peers compute (e.g. item modifiers) change** — mismatched peers are refused.
+- **Co-op authority.** Every player action goes through `NetCommands.request(cmd, args)` (offline/host runs `_cmd_<name>` directly; clients RPC, host validates). Shared mutators are guarded by `Net.is_authority()`; clients only apply `NetSync` snapshots/events and `RunState`. **Bump `application/config/version` in `project.godot` (now 1.15) whenever commands, `RunState` keys or numbers both peers compute (e.g. item modifiers) change** — mismatched peers are refused.
 - **Audio in co-op.** `AudioDirector.HOST_KEYS` sounds play on the host and are relayed; wire a new sound at the host-side action, never on a signal `RunState` also fires, or add it to `HOST_KEYS`. Missing audio files play silence (list in `docs/CREDITOS.md`).
 - **First-time help** (`SettingsManager.should_show_help`, `user://first_help.cfg`) is not persisted under `--script` (`help_persist` false) and `Main.play_intro` is false there; tests that need them turn them on.
 - **Text size.** UI fonts go through `Accessibility.font(px)` (min 14 px base × text scale); only corner glyphs and world labels use `Accessibility.glyph(px)`. A Control under a `CanvasLayer` (HUD, every menu) doesn't inherit `root.theme`: `SettingsManager` also sets the engine default theme's size. Screens that may outgrow the card scroll (Opciones tabs, WaitingRoom).
@@ -77,7 +76,7 @@ Tests are plain `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` pe
 
 ### Turn, economy, building
 
-- `DoorTurnSystem.open_room()` (called by `PlayerActionController._open_group`, refused in pause and during extraction) → `turn_advanced` → `ResourceManager.process_turn_production()` (Talleres only; base yield 0), `FloorManager.on_room_discovered` (embers + `door_bonus`, room-type rewards, banner/hint), `EnemyManager._on_turn_advanced` (threat roll from `DoorRollConfig` × `PlayerScaling`, cap `FloorConfig.max_enemies_by_floor`).
+- `DoorTurnSystem.open_room()` (called by `PlayerActionController._open_group`, refused in pause and during extraction) → `turn_advanced` → `ResourceManager.process_turn_production()` (Talleres only; base yield 0), `FloorManager.on_room_discovered` (embers + `door_bonus`, room-type rewards, banner/hint), `EnemyManager._on_turn_advanced` (threat roll from `DoorRollConfig` × `PlayerScaling`, floor cap; weak waves get extras: `_spawn_group`, `docs/BALANCE.md`).
 - Lighting: middle-click **release** on a room (not if `GameCamera.was_dragged()`) → `RoomZone.toggle_light()`; cost `LIGHT_COST` + `light_cost_step` per room lit with embers − research; switching off refunds what was paid. Start room lit free, never dark (`RoomZone.set_lit` gate).
 - Building: only via bottom-bar armed mode (`BuildingMenu` tabs Mayores/Menores/Investigación, keys B/V/R, 1–9) → click a highlighted `BuildingSlot`. Buildings are data: `BuildingDef` `.tres` in `resources/buildings/` → `Building.CATALOG`; costs `BuildingCostCurve`; click a built one → `BuildingPopup` (demolish/repair). `Building.is_working()` honours `requires_light`.
 - Research: `ResearchConfig`/`ResearchEntry`/`BuildingResearch` (`resources/research/research_config.tres`), spends Saber, needs a working Scriptorium; consumers read `ResourceManager.get_bonus(effect)`.
@@ -92,7 +91,7 @@ Tests are plain `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` pe
 
 ### Extraction & floors
 
-`Relic` (its life = the Brasas: hits `burn_embers`, `spend_resource` always leaves one; drop/pick-up by any hero in `drop_zone_id`) + `RelicController` (needs exit discovered + hero in start room). `ExtractionManager` (Phase EXPLORATION/EXTRACTION + `stage`): extraction blocks doors and spawns staged waves; carrier into the exit → `declare_victory` → `FloorManager.complete_floor` → `VictoryOverlay` (next floor / final). Run curve: `RunCurve`/`FloorTheme` (`resources/floors/run_curve.tres`), `DifficultyConfig` (Hard: `scales_bosses` off), `FloorConfig` (`resources/floors/default_floor_config.tres`). Boss and descent Comida (`FloorManager.descent_food()`): `docs/BALANCE.md`.
+`Relic` (its life = the Brasas: a hit burns 1, none during the extraction; `spend_resource` always leaves one; drop/pick-up by any hero in `drop_zone_id`) + `RelicController` (needs exit discovered + hero in start room). `ExtractionManager` (Phase EXPLORATION/EXTRACTION + `stage`): extraction blocks doors and spawns staged waves; carrier into the exit → `declare_victory` → `FloorManager.complete_floor` → `VictoryOverlay` (next floor / final). Run curve: `RunCurve`/`FloorTheme` (`resources/floors/run_curve.tres`), `DifficultyConfig` (Hard: `scales_bosses` off), `FloorConfig` (`resources/floors/default_floor_config.tres`). Boss and descent Comida (`FloorManager.descent_food()`): `docs/BALANCE.md`.
 
 ### Save
 
@@ -113,4 +112,4 @@ Layout: `docs/MENUS.md` (HUD). Hints/refusals only via `show_hint`/`show_refusal
 
 ## Not verified in a real window
 
-Most UI layout and mouse feel has only been checked headless or by scripted screenshots. Before claiming something "plays right", see `docs/PLAYTEST.md` and `docs/archive/SESSIONS.md`.
+UI and mouse feel: checked headless or by scripted screenshots only. Before claiming something "plays right", see `docs/PLAYTEST.md`.

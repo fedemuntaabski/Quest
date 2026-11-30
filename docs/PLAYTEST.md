@@ -150,3 +150,10 @@ Co-op real, Steam con dos cuentas y mando físico siguen sin probar (`docs/COOP_
 - Pelea grande en una sala: ¿se ve a todos? (los que persiguen al más cercano todavía se juntan en el centro). Defensas girando al disparar.
 - heroes-48: un enemigo que va a una Obra, ¿se ve bien parado delante de ella o la tapa? En co-op con dos ventanas: proyectiles y giro de Defensas en el cliente.
 - Ficha «Libro abierto» a 720 con el mouse: botones de nivel, curar y mejoras.
+
+## reliquia-50 (por probar a mano)
+- [ ] La partida empieza con 20 Brasas: media barra y dos grietas en la Reliquia. ¿Se entiende o parece que ya la golpearon?
+- [ ] ¿Se ve «-1 Brasa» cuando un saqueador pega lejos de la cámara? ¿Da tiempo a volver?
+- [ ] Oleadas de puerta con extras (hasta 2 por sala): ¿los pisos 4 y 5 se sienten justos? Normal pares está en 38 % en el piso 5.
+- [ ] En la extracción los saqueadores siguen al portador pero no quitan Brasas: ¿se nota que está a salvo?
+- [ ] Co-op en dos ventanas: golpe a la Reliquia visto en el cliente (el test lo cubre, falta verlo).

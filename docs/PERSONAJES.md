@@ -15,7 +15,7 @@ Archivo de referencia para otras sesiones. **Todo sale del código y los `.tres`
 
 > **personajes-46**: 6 héroes (`CharacterDatabase.CHARACTER_PATHS`), cuadros propios de ataque y caída (`docs/ASSETS.md` «Animaciones»), ficha «Libro abierto» y dos enemigos nuevos (ver «Ballestero», «Clériga» y `docs/ENEMY_TARGETING.md`).
 
-Índice: [1 Héroes](#1-héroes-jugables) · [2 Enemigos](#2-enemigos) · [3 La Reliquia](#3-el-relic) · [4 Tablas comparativas](#4-tablas-resumen) · [5 Inconsistencias y faltantes](#5-inconsistencias-o-datos-faltantes)
+Índice: [1 Héroes](#1-héroes-jugables) · [2 Enemigos](#2-enemigos) · [3 La Reliquia](#3-la-reliquia) · [4 Tablas comparativas](#4-tablas-resumen) · [5 Inconsistencias y faltantes](#5-inconsistencias-o-datos-faltantes)
 
 ---
 
@@ -145,13 +145,14 @@ Otros efectos que tocan al héroe:
 > - el Paladín: +8 de vida por nivel (nivel 6: 80 de vida).
 
 ### Equipamiento
-**Ningún héroe admite equipamiento hoy.** `ItemData` (`scripts/core/items/ItemData.gd`) define `slot` {WEAPON, ARMOR, CONSUMABLE, RELIC}, `rarity` y `modifiers` (solo `hp`, `attack_damage`, `attack_interval`), y hay 18 ítems en `resources/items/`, pero **no se aplican a los héroes**: solo se muestran (`Pickup`, cofres de salas Botín, sección "Hallazgos" del popup; `PlayerStats.found_items`). Los héroes no tienen slots de equipo ni restricciones por clase.
-| Slot | Ítems (modificadores) |
+Cada héroe lleva 1 arma, 1 armadura, 1 talismán y 2 consumibles (`PartyInventory`); la Mochila del grupo guarda 20. Modificadores: `ItemData.MODIFIER_KEYS`. Los datos salen de la tabla ITEMS de `tools/build_items.gd` (30 objetos; su fuerza, `test_equipo_efectos`). `†` = nuevo en reliquia-49.
+
+| Espacio | Objetos |
 |---|---|
-| Arma | bronce +1 dmg · hierro +2 · acero +3 · jade +4 · brasa +3 dmg y −0.1 s · dorada +5 dmg y −0.1 s |
-| Armadura | cuero +5 vida · túnica +6 vida y +1 dmg · hierro +10 · cobre +14 · acero +20 · dorada +25 · jade +30 vida y +2 dmg |
-| Consumible | poción de vida +10 vida · de furia +2 dmg · de claridad −0.05 s |
-| Reliquia | grimorio de brasas +2 dmg · de mareas −0.15 s |
+| Arma | bronce +1 daño · hierro +2 · acero +3 · brasa +3 y −0,1 s · jade +4 · dorada +5 y −0,1 s · †hacha orca +5 y +0,1 s · †ballesta de caza +2 y +20 px (Ballestero) · †maza del alba +2 y +4 vida (Clériga) |
+| Armadura | cuero +5 vida · †brigantina +8 · hierro +10 · cobre +14 · túnica +6 y +1 daño (Mago, Pícaro) · acero +5 y 1 armadura, dorada +7 y 1 armadura (Guerrero, Paladín) · jade +12, +2 daño y 1 armadura · †capa de cazador +8 y +15 px (Ballestero, Pícaro) · †hábito bendito +3 y 1 armadura (Clériga) |
+| Talismán | grimorio de brasas +2 daño, de mareas −0,3 s (Mago) · †amuleto de colmillo +1 daño · †carcaj de hueso −0,2 s (Ballestero) · †símbolo del sol +6 vida y +1 daño (Clériga) |
+| Consumible | poción de vida +10 · de claridad ×0,3 velocidad 15 s · de furia +50 % daño 20 s · †ración +6 · †elixir del alba +20 · †tónico de guerra +25 % daño 20 s |
 
 ---
 
@@ -222,19 +223,20 @@ Los porcentajes son el peso dentro del pool entero; en la práctica primero se s
 
 ## 3. La Reliquia
 
-**Qué es hoy**: un objeto con **vida** (`Relic.gd`, `scenes/world/Relic.tscn`, `Area2D` radio 18, sprite = `Pickup` con `flask_big_blue` de 0x72) colocado en la **sala de inicio**, 56 px sobre su centro (`Main2d.RELIC_OFFSET`, `Main2d.gd:18`). Se crea de nuevo en cada piso con `FloorConfig.relic_max_hp` (**120** en el `.tres`; el default del script es 100).
+**Qué es hoy** (reliquia-50): una gema en la sala inicial (`Relic.gd`) cuya **vida son las Brasas del grupo**. Cada golpe quita **1 Brasa**; si un golpe se lleva la última, se pierde. Gastar (encender) siempre deja una. **Durante la extracción no pierde Brasas.** Números en `FloorConfig` (`relic_*`, `chest_embers`); por qué, en `docs/BALANCE.md`.
 
 | Función | Estado |
 |---|---|
-| **Condición de derrota** | **Sí.** `Relic.destroyed` (HP 0) → `Main2d._on_player_died`, la misma derrota que la muerte de un héroe (`Main2d.gd:229`). |
+| **Condición de derrota** | **Sí.** Un golpe que se lleva la última Brasa → `Relic.destroyed` → derrota. Con todos los héroes caídos, también. |
 | **Punto de defensa** | **Sí.** Los RAIDER caminan hacia la zona de la Reliquia y lo golpean desde el inicio del piso (no hace falta haberlo recogido); la alerta HUD `RelicAlert` (borde rojo) y un aro rojo en el minimapa avisan mientras recibe daño. |
 | **Objetivo de extracción / victoria** | **Sí.** Recogerlo (`RelicController.confirm_pickup()`) pone `is_carrying_relic`, inicia `ExtractionManager.start_extraction()` (puertas bloqueadas, oleadas cada 5 s en salas oscuras) y el portador va a ×0,85 de velocidad (`FloorConfig.carrier_speed_mult`). Llevarlo a la **sala de salida** (`is_exit_room`) dispara `declare_victory()`. |
-| **Fuente de recursos** | **No.** No produce ni modifica Hierro/Comida/Saber/Brasas. |
+| **Fuente de recursos** | **No**, pero sus golpes gastan Brasas, las mismas que encienden salas: guardar o encender es la decisión. |
 | **Relación con obras y salas** | Indirecta: está en la sala de inicio (encendida gratis por `Main2d`); los RAIDER ignoran las obras; las torres pueden dañar raiders en su rango; el Paladín lo usa como ancla de su pasiva; `ExitIndicator` se pone dorado mientras se lleva. No depende de la luz de ninguna sala. |
 
-**Stats**: `max_hp` 120 (`FloorConfig.relic_max_hp`), sin regeneración ni reparación ni escudo. Feedback de daño: parpadeo blanco 0.15 s, número flotante, 3 grietas dibujadas por código al 75 %/50 %/25 % de vida, `under_attack` activo hasta 1.5 s tras el último golpe. Al recogerlo se oculta y su vida se conserva (los enemigos siguen golpeándolo en la posición del portador).
+**Señales**: barra sobre la gema y 3 grietas al 75 / 50 / 25 % de 40 Brasas, parpadeo, «-1 Brasa» flotante y alerta hasta 1,5 s tras el golpe. Se empieza con 20 Brasas: media barra y dos grietas. Pasa de piso con las Brasas que haya (+10 al bajar).
 
-**Quién lo daña**: solo `Relic.take_damage()`, llamado por `Enemy._perform_attack()` (RAIDER, cada 1 s, `damage_vs_relic` × multiplicador de daño: goblin/masked_orc/orc_warrior hacen **4** por golpe en piso 1: un solo raider necesita 30 golpes = 30 s sin oposición para romper 120 HP). Nada más lo daña (héroes, obras y trampas no).
+**Quién la daña**: los tipos SAQUEADOR (`damage_vs_relic` > 0), 1 golpe por segundo desde `attack_range`, 1 Brasa cada uno; uno solo tarda 40 s en vaciar 40. Nada más la daña.
+
 **Quién interactúa**: clic izquierdo (`Relic.relic_clicked`) → `RelicController`: exige tener la **sala de salida descubierta** ("Descubrí la salida antes de llevarte la Reliquia") y que el héroe principal esté en la sala de inicio ("Acercate a la Reliquia para recogerla") → `ConfirmationDialog`. `PlayerStats`/`HeroAbilities` leen su posición (Paladín), `EnemyManager` calcula el tiempo de llegada de raiders, `Minimap`/`HUDController` muestran la alerta.
 
 ---
@@ -261,9 +263,9 @@ Común (refactor-2; ver heroes-9 en §1): sin defensa/armadura, 5 niveles (8/11/
 (Detalle por tipo en la tabla de §2.)
 
 ### Reliquia
-| HP | Derrota si 0 | Daña | Se recoge | Efecto al recogerlo |
+| Vida | Derrota si 0 | Daña | Se recoge | Efecto al recogerla |
 |---|---|---|---|---|
-| 120 (por piso) | sí | solo RAIDER, 4/s c/u (piso 1) | sala de inicio, con la salida descubierta | puertas bloqueadas, oleadas cada 5 s, portador ×0,85 de velocidad |
+| las Brasas (entera con 40) | sí, si la última se va por un golpe | saqueadores, 1 Brasa por golpe, nunca en la extracción | sala de inicio, con la salida descubierta | puertas bloqueadas, oleadas cada 5 s, portador ×0,85 |
 
 ---
 
@@ -303,7 +305,7 @@ Arreglado en juego-35: los buffs (Grito, Interposición, Bendición) seguían co
 6. **Valores del `.tres` que pisan los defaults del script**: `attack_speed_per_level` 0.05 y `min_attack_interval` 0.3 (script: 0.1 y 0.2; el comentario de `UpgradeConfig.gd:28` habla de 10 %). `Player.tscn` trae `Hitbox damage = 3` y radio 160, que `Player._ready()` sobrescribe con los de `CharacterData`.
 7. `CharacterData.profile_bg` no lo leía nadie (borrado en juego-25). **Resuelto en juego-35:** `HeroSelectMenu._show_preview` muestra pasiva y activa con `AbilityData.format_description()` (números reales, duración y enfriamiento); `passive_ability_desc` queda de respaldo.
 8. Los cooldowns de habilidades no tienen ícono (29 `placeholder_*`, 8 son `ability_*`; `docs/MISSING_ICONS.md`), ni hay barra visible en el retrato según ese documento.
-9. **Sin sistema de equipo**: 18 `ItemData` con modificadores (hp, daño, intervalo) que ningún código aplica; `ItemData.Slot.TALISMAN` y `Rarity` sin consumidor más allá de mostrar texto/color.
+9. **Resuelto:** hay equipo (§1, Equipamiento).
 10. El héroe `description`/`role` está solo en español en los `.tres` (sin i18n).
 
 **Enemigos**
@@ -317,8 +319,8 @@ Arreglado en juego-35: los buffs (Grito, Interposición, Bendición) seguían co
 18. `CLAUDE.md` describe "HUNTER solo se mueve cuando se lleva la Reliquia" en la sección Enemies (texto previo a `enemies-2`); el código actual ya no lo hace.
 
 **Reliquia**
-19. `Relic.max_hp` default 100 (`Relic.gd:28`) vs 120 configurado (`FloorConfig`): el real es el del `.tres` (lo asigna `Main2d._spawn_relic`, `Main2d.gd:227`).
-20. **Sin reparación ni regeneración**, y ni héroes ni obras pueden defenderlo activamente salvo matando raiders; no hay resistencia/escudo propios. La vida se reinicia en cada piso (se crea una Reliquia nuevo).
+19. **Resuelto en reliquia-49:** ya no tiene vida propia (§3).
+20. **Resuelto en reliquia-49:** se repone juntando Brasas y no se reinicia por piso.
 21. El sprite de la Reliquia es el frasco azul de 0x72 (`placeholder_relic.png` pendiente en `MISSING_ICONS.md`).
 22. `RelicController.get_block_reason()` evalúa al héroe *principal* (`ManagerLocator.get_player()`), no a cualquier héroe de la selección ni al que está más cerca.
 

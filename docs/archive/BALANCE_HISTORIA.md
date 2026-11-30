@@ -980,3 +980,202 @@ Barrido `tests/tools/sweep_juego41.gd` (200 corridas; CSV en `docs/balance/juego
 | Difícil | de a 4 (co-op 4) | 100 / 100 / 100 / 95 / 38 |
 
 Por héroe (`test_balance`, 50 corridas, grupos de 2 a 4): distancia a la media de victorias en puntos. Normal: Guerrero +3,4, Mago −0,3, Pícaro +1,5, Paladín −0,5, Ballestero −4,3, Clériga +0,2. Difícil: +3,1 / −1,0 / +1,2 / +0,2 / −5,0 / +1,5 (tope 10). Los pares con Ballestero o Clériga ganan menos en los pisos 3-5 (por eso «pares (15)» queda debajo de «pares 4»): ver el próximo /goal.
+
+## reliquia-50: variantes de Brasas repetidas e intensidad de las oleadas
+
+Sobre el commit de cierre de reliquia-49 (con los 12 objetos), todas en el mismo estado, `sweep.gd -- 200`. «Sola» = `relic_left` 1, `relic_back_sec` 5. «role_ratio» = saqueadores con la proporción del juego. El dueño eligió **D**.
+
+| Variante | Modo | Dificultad | Grupo | Victoria 1/2/3/4/5 | die_relic 1/3/5 | Brasas al final 1/3/5 |
+|---|---|---|---|---|---|---|
+| A | acompañada | normal | pares | 100 / 100 / 66 / 64 / 47 | 0 / 0 / 0 | 15.5 / 20.1 / 20.4 |
+| A | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 85 | 0 / 0 / 0 | 15.1 / 19.8 / 20.9 |
+| A | acompañada | hard | pares | 100 / 100 / 64 / 57 / 28 | 0 / 0 / 0 | 15.3 / 19.8 / 20.6 |
+| A | acompañada, role_ratio | normal | pares | 100 / 100 / 64 / 61 / 47 | 0 / 0 / 0 | 15.8 / 20.1 / 20.3 |
+| A | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 92 | 0 / 0 / 0 | 15.7 / 20.0 / 20.4 |
+| A | acompañada, role_ratio | hard | pares | 100 / 100 / 64 / 58 / 35 | 0 / 0 / 0 | 15.8 / 19.8 / 20.0 |
+| A | sola | normal | pares | 97 / 90 / 55 / 8 / 2 | 4 / 4 / 72 | 14.3 / 15.5 / 4.8 |
+| A | sola | normal | de a 4 | 73 / 38 / 27 / 3 / 1 | 27 / 28 / 72 | 9.7 / 9.9 / 4.3 |
+| A | sola | hard | pares | 92 / 41 / 14 / 2 / 1 | 8 / 45 / 61 | 12.7 / 7.6 / 2.9 |
+| A | sola, role_ratio | normal | pares | 100 / 99 / 62 / 11 / 2 | 0 / 3 / 84 | 16.0 / 16.3 / 2.2 |
+| A | sola, role_ratio | normal | de a 4 | 100 / 92 / 73 / 11 / 2 | 0 / 21 / 88 | 16.0 / 11.4 / 1.3 |
+| A | sola, role_ratio | hard | pares | 100 / 82 / 31 / 5 / 1 | 0 / 38 / 79 | 15.9 / 8.9 / 3.0 |
+| B | acompañada | normal | pares | 100 / 100 / 66 / 64 / 47 | 0 / 0 / 0 | 18.9 / 19.7 / 21.3 |
+| B | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 85 | 0 / 0 / 0 | 18.6 / 19.3 / 21.6 |
+| B | acompañada | hard | pares | 100 / 100 / 64 / 57 / 29 | 0 / 0 / 0 | 18.1 / 19.7 / 21.3 |
+| B | acompañada, role_ratio | normal | pares | 100 / 100 / 64 / 62 / 48 | 0 / 0 / 0 | 19.5 / 19.8 / 20.9 |
+| B | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 92 | 0 / 0 / 0 | 19.7 / 19.5 / 20.7 |
+| B | acompañada, role_ratio | hard | pares | 100 / 100 / 64 / 58 / 35 | 0 / 0 / 0 | 19.4 / 19.6 / 20.3 |
+| B | sola | normal | pares | 71 / 28 / 8 / 1 / 0 | 30 / 60 / 54 | 10.3 / 6.1 / 1.2 |
+| B | sola | normal | de a 4 | 36 / 8 / 2 / 0 / 0 | 64 / 75 / 0 | 5.3 / 3.6 / 0.0 |
+| B | sola | hard | pares | 28 / 4 / 1 / 0 / 0 | 72 / 81 / 3 | 4.1 / 2.7 / 0.9 |
+| B | sola, role_ratio | normal | pares | 98 / 77 / 24 / 3 / 0 | 2 / 54 / 87 | 18.3 / 7.3 / 0.8 |
+| B | sola, role_ratio | normal | de a 4 | 97 / 69 / 22 / 2 / 0 | 4 / 69 / 87 | 17.9 / 4.6 / 0.0 |
+| B | sola, role_ratio | hard | pares | 89 / 50 / 9 / 1 / 0 | 12 / 73 / 57 | 16.7 / 4.2 / 4.0 |
+| C | acompañada | normal | pares | 100 / 100 / 66 / 64 / 47 | 0 / 0 / 0 | 16.7 / 20.9 / 22.2 |
+| C | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 85 | 0 / 0 / 0 | 16.7 / 21.5 / 22.8 |
+| C | acompañada | hard | pares | 100 / 100 / 64 / 58 / 29 | 0 / 0 / 0 | 16.8 / 21.1 / 22.3 |
+| C | acompañada, role_ratio | normal | pares | 100 / 100 / 64 / 62 / 48 | 0 / 0 / 0 | 16.8 / 21.2 / 22.5 |
+| C | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 93 | 0 / 0 / 0 | 16.7 / 21.5 / 23.0 |
+| C | acompañada, role_ratio | hard | pares | 100 / 100 / 64 / 58 / 35 | 0 / 0 / 0 | 16.7 / 21.2 / 22.4 |
+| C | sola | normal | pares | 46 / 13 / 2 / 0 / 0 | 54 / 74 / 7 | 6.9 / 4.2 / 2.8 |
+| C | sola | normal | de a 4 | 38 / 6 / 1 / 0 / 0 | 62 / 86 / 7 | 5.9 / 2.7 / 0.0 |
+| C | sola | hard | pares | 19 / 2 / 0 / 0 / 0 | 82 / 75 / 0 | 3.0 / 1.9 / 0.0 |
+| C | sola, role_ratio | normal | pares | 93 / 61 / 14 / 1 / 0 | 8 / 67 / 76 | 15.2 / 5.8 / 0.4 |
+| C | sola, role_ratio | normal | de a 4 | 95 / 51 / 11 / 1 / 0 | 6 / 79 / 53 | 15.6 / 3.6 / 0.0 |
+| C | sola, role_ratio | hard | pares | 84 / 36 / 4 / 0 / 0 | 17 / 84 / 20 | 13.9 / 2.8 / 0.0 |
+| D | acompañada | normal | pares | 100 / 100 / 66 / 64 / 47 | 0 / 0 / 0 | 17.1 / 21.1 / 22.2 |
+| D | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 85 | 0 / 0 / 0 | 19.5 / 21.4 / 22.5 |
+| D | acompañada | hard | pares | 100 / 100 / 64 / 57 / 29 | 0 / 0 / 0 | 17.2 / 21.1 / 22.0 |
+| D | acompañada, role_ratio | normal | pares | 100 / 100 / 64 / 62 / 48 | 0 / 0 / 0 | 17.2 / 21.3 / 21.9 |
+| D | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 93 | 0 / 0 / 0 | 19.5 / 21.4 / 22.5 |
+| D | acompañada, role_ratio | hard | pares | 100 / 100 / 65 / 58 / 36 | 0 / 0 / 0 | 17.1 / 21.1 / 21.5 |
+| D | sola | normal | pares | 98 / 92 / 58 / 35 / 19 | 3 / 3 / 19 | 15.8 / 17.1 / 13.1 |
+| D | sola | normal | de a 4 | 83 / 50 / 41 / 4 / 1 | 18 / 19 / 70 | 12.4 / 12.1 / 4.3 |
+| D | sola | hard | pares | 94 / 85 / 52 / 20 / 7 | 7 / 5 / 20 | 14.3 / 15.9 / 12.4 |
+| D | sola, role_ratio | normal | pares | 100 / 99 / 63 / 41 / 17 | 0 / 2 / 47 | 17.3 / 17.6 / 7.1 |
+| D | sola, role_ratio | normal | de a 4 | 100 / 94 / 78 / 11 / 1 | 0 / 16 / 90 | 19.1 / 13.4 / 1.4 |
+| D | sola, role_ratio | hard | pares | 100 / 99 / 60 / 30 / 8 | 0 / 3 / 51 | 17.1 / 16.5 / 6.6 |
+
+Intensidad (`DoorRollConfig.strength_budget`, 2 extras por sala), sobre D y con los objetos ajustados. El dueño eligió **1,25**. `test_balance`: 1,0 y 1,25 OK; 1,5 falla (Normal piso 5 27 %, Difícil piso 4 39 %).
+
+| Intensidad | Modo | Dificultad | Grupo | Victoria 1/2/3/4/5 | die_relic 1/3/5 | Vida del grupo a la salida 1/3/5 |
+|---|---|---|---|---|---|---|
+| sin extras | acompañada | normal | pares | 100 / 100 / 67 / 65 / 48 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| sin extras | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 86 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| sin extras | acompañada | hard | pares | 100 / 100 / 65 / 58 / 30 | 0 / 0 / 0 | 0.8 / 0.7 / 0.4 |
+| sin extras | acompañada, role_ratio | normal | pares | 100 / 100 / 64 / 62 / 49 | 0 / 0 / 0 | 0.9 / 0.8 / 0.6 |
+| sin extras | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 93 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| sin extras | acompañada, role_ratio | hard | pares | 100 / 100 / 65 / 59 / 36 | 0 / 0 / 0 | 0.8 / 0.7 / 0.4 |
+| sin extras | sola, role_ratio | normal | pares | 100 / 99 / 63 / 42 / 17 | 0 / 2 / 46 | 0.9 / 0.8 / 0.6 |
+| sin extras | sola, role_ratio | normal | de a 4 | 100 / 94 / 79 / 11 / 1 | 0 / 16 / 90 | 0.9 / 0.8 / 0.6 |
+| sin extras | sola, role_ratio | hard | pares | 100 / 99 / 60 / 30 / 9 | 0 / 4 / 51 | 0.8 / 0.7 / 0.5 |
+| 1,0 | acompañada | normal | pares | 100 / 100 / 65 / 62 / 45 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| 1,0 | acompañada | normal | de a 4 | 100 / 100 / 100 / 100 / 82 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| 1,0 | acompañada | hard | pares | 100 / 100 / 65 / 58 / 26 | 0 / 0 / 0 | 0.8 / 0.7 / 0.4 |
+| 1,0 | acompañada, role_ratio | normal | pares | 100 / 100 / 66 / 63 / 49 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| 1,0 | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 100 / 91 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| 1,0 | acompañada, role_ratio | hard | pares | 100 / 100 / 66 / 61 / 36 | 0 / 0 / 0 | 0.8 / 0.7 / 0.4 |
+| 1,0 | sola, role_ratio | normal | pares | 100 / 99 / 63 / 41 / 15 | 0 / 2 / 51 | 0.9 / 0.8 / 0.6 |
+| 1,0 | sola, role_ratio | normal | de a 4 | 100 / 92 / 76 / 11 / 1 | 0 / 17 / 91 | 0.9 / 0.8 / 0.7 |
+| 1,0 | sola, role_ratio | hard | pares | 100 / 99 / 61 / 30 / 8 | 0 / 4 / 56 | 0.8 / 0.7 / 0.6 |
+| 1,25 | acompañada | normal | pares | 100 / 100 / 65 / 61 / 38 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| 1,25 | acompañada | normal | de a 4 | 100 / 100 / 100 / 98 / 64 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| 1,25 | acompañada | hard | pares | 100 / 100 / 64 / 54 / 17 | 0 / 0 / 0 | 0.8 / 0.7 / 0.3 |
+| 1,25 | acompañada, role_ratio | normal | pares | 100 / 100 / 66 / 63 / 45 | 0 / 0 / 0 | 0.9 / 0.8 / 0.5 |
+| 1,25 | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 98 / 73 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| 1,25 | acompañada, role_ratio | hard | pares | 100 / 100 / 65 / 57 / 25 | 0 / 0 / 0 | 0.8 / 0.7 / 0.3 |
+| 1,25 | sola, role_ratio | normal | pares | 100 / 99 / 63 / 34 / 8 | 0 / 3 / 68 | 0.9 / 0.8 / 0.6 |
+| 1,25 | sola, role_ratio | normal | de a 4 | 100 / 89 / 65 / 7 / 1 | 0 / 27 / 93 | 0.9 / 0.8 / 0.5 |
+| 1,25 | sola, role_ratio | hard | pares | 100 / 98 / 57 / 22 / 3 | 0 / 5 / 73 | 0.8 / 0.6 / 0.5 |
+| 1,5 | acompañada | normal | pares | 100 / 100 / 65 / 58 / 27 | 0 / 0 / 0 | 0.8 / 0.8 / 0.4 |
+| 1,5 | acompañada | normal | de a 4 | 100 / 100 / 100 / 91 / 41 | 0 / 0 / 0 | 0.9 / 0.8 / 0.3 |
+| 1,5 | acompañada | hard | pares | 100 / 100 / 60 / 41 / 9 | 0 / 0 / 0 | 0.8 / 0.6 / 0.3 |
+| 1,5 | acompañada, role_ratio | normal | pares | 100 / 100 / 66 / 58 / 34 | 0 / 0 / 0 | 0.8 / 0.7 / 0.4 |
+| 1,5 | acompañada, role_ratio | normal | de a 4 | 100 / 100 / 100 / 91 / 53 | 0 / 0 / 0 | 0.9 / 0.8 / 0.4 |
+| 1,5 | acompañada, role_ratio | hard | pares | 100 / 100 / 60 / 41 / 12 | 0 / 0 / 0 | 0.7 / 0.6 / 0.3 |
+| 1,5 | sola, role_ratio | normal | pares | 100 / 97 / 57 / 21 / 4 | 1 / 7 / 75 | 0.8 / 0.7 / 0.6 |
+| 1,5 | sola, role_ratio | normal | de a 4 | 100 / 81 / 45 / 6 / 1 | 1 / 44 / 90 | 0.9 / 0.8 / 0.4 |
+| 1,5 | sola, role_ratio | hard | pares | 100 / 94 / 49 / 12 / 2 | 1 / 10 / 77 | 0.7 / 0.5 / 0.4 |
+
+### Tabla de reliquia-49 (D no comparable)
+
+`sweep.gd -- 200` con `data json` y los enemigos ya repartidos (9/8/7); sin los 12 objetos nuevos. «Sola» = `relic_left` 1 y `relic_back_sec` 5. El jugador de referencia guarda 10 Brasas antes de encender (`ember_reserve`) y ahora cobra el bono de Brasas al bajar, que el modelo no contaba. `extraction_burns` false es solo del modelo: el juego todavía no lo tiene.
+
+- A «Suave»: 1 Brasa cada 4 de daño (sin tope por golpe), 30 Brasas = entera, 6 por sala, 2 por cofre, la extracción quita.
+- B «Media»: 1 cada 2, tope 3 por golpe, entera con 40, 7 por sala, 4 por cofre, la extracción quita.
+- C «Dura»: 3 cada 4, tope 4, entera con 50, 8 por sala, 5 por cofre, la extracción no quita.
+- D «Fija»: 1 Brasa por golpe siempre, entera con 40, 8 por sala, 4 por cofre, la extracción no quita.
+
+| Variante | Modo | Grupo | Victoria 1/2/3/4/5 | die_relic 1/3/5 | Brasas al final 1/3/5 |
+|---|---|---|---|---|---|
+| A | acompañada | Normal pares | 100 / 100 / 72 / 68 / 53 | 0 / 0 / 0 | 15.5 / 20.1 / 20.3 |
+| A | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 89 | 0 / 0 / 0 | 15.1 / 19.9 / 20.9 |
+| A | acompañada | Difícil pares | 100 / 100 / 70 / 62 / 33 | 0 / 0 / 0 | 15.3 / 19.8 / 20.4 |
+| A | sola | Normal pares | 97 / 89 / 61 / 10 / 3 | 4 / 3 / 71 | 14.3 / 15.5 / 4.7 |
+| A | sola | Normal de a 4 | 73 / 38 / 28 / 3 / 1 | 28 / 26 / 67 | 9.6 / 10.0 / 4.7 |
+| A | sola | Difícil pares | 92 / 41 / 16 / 3 / 0 | 8 / 43 / 80 | 12.7 / 7.7 / 1.5 |
+| B | acompañada | Normal pares | 100 / 100 / 72 / 68 / 53 | 0 / 0 / 0 | 18.9 / 19.7 / 21.1 |
+| B | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 89 | 0 / 0 / 0 | 18.6 / 19.4 / 21.6 |
+| B | acompañada | Difícil pares | 100 / 100 / 70 / 63 / 34 | 0 / 0 / 0 | 18.1 / 19.6 / 21.1 |
+| B | sola | Normal pares | 71 / 28 / 8 / 1 / 0 | 30 / 61 / 32 | 10.3 / 6.0 / 3.5 |
+| B | sola | Normal de a 4 | 36 / 8 / 3 / 0 / 0 | 64 / 74 / 7 | 5.2 / 3.8 / 0.0 |
+| B | sola | Difícil pares | 28 / 4 / 1 / 0 / 0 | 72 / 77 / 7 | 4.1 / 3.3 / 0.0 |
+| C | acompañada | Normal pares | 100 / 100 / 72 / 69 / 53 | 0 / 0 / 0 | 16.7 / 20.9 / 22.2 |
+| C | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 90 | 0 / 0 / 0 | 16.7 / 21.5 / 22.8 |
+| C | acompañada | Difícil pares | 100 / 100 / 71 / 64 / 34 | 0 / 0 / 0 | 16.8 / 21.1 / 22.1 |
+| C | sola | Normal pares | 46 / 13 / 3 / 0 / 0 | 54 / 75 / 13 | 6.9 / 4.3 / 0.9 |
+| C | sola | Normal de a 4 | 38 / 6 / 1 / 0 / 0 | 62 / 85 / 0 | 5.9 / 2.9 / 0.0 |
+| C | sola | Difícil pares | 19 / 2 / 0 / 0 / 0 | 82 / 77 / 7 | 3.0 / 1.8 / 0.0 |
+| D | acompañada | Normal pares | 100 / 100 / 72 / 69 / 53 | 0 / 0 / 0 | 17.1 / 21.1 / 22.1 |
+| D | acompañada | Normal de a 4 | 100 / 100 / 100 / 100 / 90 | 0 / 0 / 0 | 19.5 / 21.4 / 22.4 |
+| D | acompañada | Difícil pares | 100 / 100 / 64 / 57 / 29 | 0 / 0 / 0 | 17.2 / 21.1 / 22.0 |
+| D | sola | Normal pares | 98 / 93 / 65 / 37 / 23 | 2 / 2 / 20 | 15.8 / 17.1 / 12.7 |
+| D | sola | Normal de a 4 | 83 / 50 / 40 / 4 / 1 | 18 / 20 / 76 | 12.4 / 12.1 / 4.2 |
+| D | sola | Difícil pares | 94 / 85 / 52 / 20 / 7 | 7 / 5 / 20 | 14.3 / 15.9 / 12.4 |
+
+Antes (1.13, `reliquia49_antes_runs.csv`): acompañada, Normal pares 100/100/70/66/51, de a 4 100/100/100/100/87, Difícil pares 100/100/69/62/31; sola, Normal pares 99/96/63/32/18 y Difícil pares 90/66/29/8/2. **D hay que repetirla:** los 12 objetos nuevos se generaron mientras corría (sus filas de Difícil, sobre todo, no son comparables); A, B y C no se tocaron. **Falta:** que el dueño elija, y la tabla de después. El modelo tira los tipos por peso del grupo del piso y el juego por `raider_ratio` (5 a 60 % de saqueadores): con `"role_ratio": true` se mide como el juego (sin medir todavía).
+
+# Movido de BALANCE.md en reliquia-50
+
+### Opciones de heroes-48 (Ballestero y Clériga)
+
+Meta: Normal pares (15) a 5 puntos o menos de pares 4. Todas con el Ballestero en 3 de daño y alcance 200; pisos 3/4/5, 200 corridas (`sweep.gd -- 200 - '{}' 'win_rate@1/3/4/5' '<data json>' by_party`; `test_balance` con `tests/tools/balance_con.gd`). El piso 1 da 100 en todas.
+
+| Opción | Pares (15) | warrior+ranger | mage+ranger | rogue+ranger | tank+ranger | ranger+cleric | warrior+cleric | mage+cleric | rogue+cleric | tank+cleric | De a 4 (piso 5) | `test_balance` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Antes | 63/59/42 | 55/52/26 | 50/49/28 | 55/52/32 | 42/38/18 | 45/44/15 | 75/70/48 | 51/49/29 | 70/69/58 | 62/54/38 | 84 | OK |
+| **A (aplicada, elegida por el dueño)**: Ballestero vida 29, cada 0,8 s; Clériga vida 30, Luz 6 | 70/66/51 | 74/73/58 | 62/59/41 | 74/69/57 | 62/57/33 | 63/61/45 | 79/74/55 | 55/51/35 | 74/73/63 | 67/61/39 | 87 | OK |
+| B: 30, 0,8 s; Clériga 31, Plegaria cada 3,5 s | 71/67/52 | 77/75/59 | 66/62/43 | 75/69/57 | 63/57/35 | 66/64/52 | 87/82/64 | 56/52/36 | 76/75/65 | 67/62/42 | 89 | OK |
+| C: 31, 0,85 s; Clériga 32, Luz 6 | 71/67/51 | 74/72/55 | 61/59/40 | 74/68/56 | 61/56/33 | 65/64/48 | 85/80/61 | 56/52/36 | 76/74/66 | 67/62/42 | 88 | OK |
+
+No llegan a la meta: 23 + 0,8 s + Red 6 s → 66/63/47; lo mismo + Plegaria 2,5 s + Luz 10 → 68/64/49; 26 + 0,8 s + Clériga 27 → 69/65/49; 28/29 + Red 6 s + Luz 7 → 70/66/50. Llegan pero rozan el tope de 0,90 de a 4: 28/29 (OK justo), 29/30 sin tocar la Luz (falla), 27/28 + Plegaria 2,5 s (falla). Alargar la Red de Caza casi no mueve el modelo.
+
+## Reliquia sola durante la exploración (juego-44)
+
+`sweep.gd -- 200 '{"relic_left": x}'`. Victoria por piso (%), `die_relic` (% de los que juegan el piso) y vida de la Reliquia al final:
+
+| relic_left | Grupo | Victoria 1/2/3 | Victoria 3/4/5 | die_relic 3/5 | Reliquia 3/5 |
+|---|---|---|---|---|---|
+| 0 (publicado) | Normal pares | 100 / 100 / 73 | 73 / 68 / 55 | 0 / 0 | 1,0 / 1,0 |
+| 0,5 | Normal pares | 61 / 34 / 14 | 14 / 6 / 3 | 43 / 46 | 0,6 / 0,5 |
+| 0,5 | Normal los 4 | 55 / 31 / 14 | 14 / 7 / 4 | 56 / 43 | 0,4 / 0,6 |
+| 0,5 | Difícil pares | 58 / 32 / 13 | 13 / 6 / 2 | 44 / 46 | 0,6 / 0,5 |
+| 1 | Normal pares | 24 / 4 / 0 | 0 / 0 / 0 | 92 / 17 | 0,1 / 0,0 |
+| 1 | Difícil pares | 16 / 2 / 0 | 0 / 0 / 0 | 100 / 0 | 0,0 / 0,0 |
+
+Lectura: con la Reliquia sola, una oleada de puerta con un saqueador la rompe casi siempre en los pisos 1-2, porque todavía no hay Ballesta investigada y la sala inicial no tiene Defensa. Con dos Ballestas encendidas en la sala no la toca (`test_balance`). Es la cota pesimista: nadie vuelve a defenderla. El juego real depende de que el grupo vuelva a tiempo (1 saqueador tarda 15-45 s). Las tablas publicadas (`relic_left` 0) suponen que el grupo siempre la defiende. Falta medir en un playtest cuánto tarda en volver; el modelo no tiene ese tiempo.
+
+## Volver a la Reliquia (juego-45)
+
+`sweep.gd -- 200 '{"relic_left": 1, "relic_back_sec": x}'` (la Reliquia queda sola en todos los pisos). Victoria por piso (%), `die_relic` (% de los que juegan el piso) y vida de la Reliquia al final:
+
+| relic_back_sec | Grupo | Victoria 1/2/3/5 | die_relic 1/3/5 | Reliquia 1/3/5 |
+|---|---|---|---|---|
+| — (`relic_left` 0, publicado) | Normal pares | 100 / 100 / 73 / 55 | 0 / 0 / 0 | 1,0 / 1,0 / 1,0 |
+| 0 | Normal pares | 100 / 100 / 74 / 51 | 0 / 0 / 0 | 0,9 / 0,9 / 0,8 |
+| 2 (solo caminar) | Normal pares | 100 / 100 / 74 / 42 | 0 / 0 / 1 | 0,9 / 0,8 / 0,7 |
+| **5 (estimado)** | Normal pares | 100 / 95 / 63 / 14 | 1 / 10 / 22 | 0,7 / 0,5 / 0,5 |
+| 5 | Normal los 4 | 97 / 77 / 51 / 4 | 4 / 33 / 53 | 0,6 / 0,3 / 0,2 |
+| 5 | Difícil pares | 91 / 59 / 22 / 1 | 10 / 50 / 39 | 0,5 / 0,2 / 0,3 |
+| 10 | Normal pares | 80 / 50 / 21 / 1 | 21 / 40 / 60 | 0,5 / 0,3 / 0,2 |
+| 20 | Normal pares | 56 / 21 / 5 / 0 | 44 / 64 / 25 | 0,3 / 0,1 / 0,1 |
+| INF (juego-44) | Normal pares | 24 / 4 / 0 / 0 | — / 92 / 17 | — / 0,1 / 0,0 |
+
+**Estimación (supuesto, sin playtest):** 5 s = 2 s de caminata + 3 s de reacción. La caminata media de una sala a la inicial es 1,8-2,1 s según el piso (máximo 4,8-6,2 s): `_room_path` × `ROOM_WALK_PX` (288 px) / `MoveAction.DEFAULT_SPEED_PX` (420), sobre 50 mapas por piso. Los 3 s de ver el aviso y dar la orden son una suposición. En el modelo el saqueador llega en `ROOM_WALK_PX` / su velocidad (~2-3 s); en el juego tarda 4,4-6,7 s (`relic_rows`, `raider_min_arrival_sec`), así que el modelo es pesimista.
+
+Lectura: con 5 s el piso 1 de Normal pares queda en 100 % (≥ 90), así que no hace falta cambiar datos para él. El daño se acumula: la Reliquia no se cura entre oleadas y la misma lleva la extracción, por eso los pisos 3 y 5 caen (63 y 14 contra 73 y 55). Entre 5 y 10 s el piso 1 baja a 80 %: el número depende mucho de cuánto tarda el jugador en volver, y eso solo lo dice un playtest.
+
+## Catapulta (juego-44)
+
+`sweep.gd -- 200 '{"research": ["catapulta"]}'` (la Catapulta reemplaza a la Ballesta en cada sala). Victoria 3/4/5 (%):
+
+| Datos | Normal pares | Normal los 4 | Difícil pares | Difícil los 4 |
+|---|---|---|---|---|
+| Ballesta sola (sin investigar Catapulta) | 73 / 68 / 55 | 100 / 100 / 85 | 73 / 63 / 32 | 100 / 96 / 34 |
+| Catapulta vieja (8 Hierro, 18 Saber, 25 daño) | 65 / 58 / 42 | 100 / 100 / 81 | 63 / 50 / 22 | 100 / 92 / 32 |
+| A: 5 Hierro | 67 / 59 / 44 | 100 / 100 / 84 | 64 / 52 / 24 | 100 / 94 / 36 |
+| B: 10 Saber | 68 / 60 / 44 | 100 / 100 / 82 | 66 / 53 / 22 | 100 / 92 / 32 |
+| C: 35 daño | 65 / 59 / 44 | 100 / 100 / 83 | 63 / 52 / 24 | 100 / 93 / 36 |
+| **A+B+C (aplicado)** | 69 / 64 / 50 | 100 / 100 / 88 | 68 / 58 / 29 | 100 / 95 / 44 |
+
+El dueño eligió A+B+C (versión 1.11). En pares sigue 4-5 puntos debajo de la Ballesta: el Saber y el Scriptorium que pide la investigación pesan más que el daño. En co-op 3-4 y en Difícil los 4 ya la supera.
