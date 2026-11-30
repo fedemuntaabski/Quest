@@ -93,9 +93,10 @@ func _test_floor_manager() -> void:
 				_expect(is_equal_approx(fm.enemy_hp_multiplier(), config.theme(f).hp_mult), "floor %d normal: HP mult is the curve's" % f)
 				_expect(fm.theme() == config.theme(f), "floor %d: FloorManager.theme()" % f)
 			fm.free()
+		# reliquia-50 (variant D): every hit takes 1 Brasa, so the Relic is as fragile in both.
 		var n: Array = values["normal"]
 		var h: Array = values["hard"]
-		_expect(h[0] > n[0] and h[1] > n[1] and h[3] > n[3] and h[4] < n[4], "floor %d: hard %s vs normal %s" % [f, h, n])
+		_expect(h[0] > n[0] and h[1] > n[1] and h[3] > n[3] and h[4] <= n[4], "floor %d: hard %s vs normal %s" % [f, h, n])
 		_expect(h[2] >= n[2] and h[2] <= config.door_roll.max_chance, "floor %d: hard threat %.2f vs %.2f" % [f, h[2], n[2]])
 	session.difficulty = "normal"
 	await process_frame

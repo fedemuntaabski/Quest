@@ -102,6 +102,7 @@ func _host_side() -> void:
 	for enemy in em.get_enemies():
 		enemy.queue_free()
 	await process_frame
+	em.floor_manager.config.door_roll.max_extra_per_room = 0  # exactly 1 enemy
 	_expect(em.spawn_wave(1) == 1, "host spawns a wave")
 	await create_timer(0.5).timeout
 	for k in ["door", "light", "build"]:

@@ -187,6 +187,28 @@ func _test_save_and_continue() -> void:
 	_expect(_stats().get_hero_stats("warrior").current_hp == _stats().get_hero_stats("warrior").max_hp, "HP full at the floor start")
 	_expect(_save.has_saved_run(SLOT), "continuing keeps the save (floor start)")
 
+	# reliquia-50: a run saved in 1.13, where lighting could leave 0 Brasas: the floor's bonus keeps the Relic alive.
+	for old: int in [0, 33]:
+		var run: Dictionary = _save.get_saved_run(SLOT).duplicate(true)
+		run["res"]["res"]["embers"] = old
+		_save.save_run(run, SLOT)
+		await _main.return_to_main_menu()
+		await _frames(10)
+		_save.slot_loaded = false
+		flow = _main.ui_container.get_child(0).flow
+		await flow._on_slot_selected(SLOT)
+		flow.continue_dialog.confirmed.emit()
+		await _frames(5)
+		while _main._is_transitioning:
+			await process_frame
+		await _frames(10)
+		var want: int = old + _main2d().floor_manager.config.embers_bonus_on_descend
+		var relic: Relic = _main2d().relic
+		_expect(_res().get_resource("embers") == want and relic.is_alive(), "a 1.13 run with %d Brasas continues with %d (want %d)" % [old, _res().get_resource("embers"), want])
+		_expect(is_equal_approx(relic.bar_ratio(), clampf(want / 40.0, 0.0, 1.0)), "its bar comes from those Brasas (%.2f)" % relic.bar_ratio())
+		relic.take_damage(8)
+		_expect(_res().get_resource("embers") == want - 1 and relic.is_alive(), "a hit takes 1 and the run goes on (%d)" % _res().get_resource("embers"))
+
 	# Defeat ends the run: nothing to continue.
 	_main2d()._on_player_died()
 	await _frames(5)

@@ -31,6 +31,11 @@ func _initialize() -> void:
 			leave_after = float(a.substr(14))
 		elif a.begins_with("--audio-keys="):
 			audio_keys = a.substr(13).split(",")
+	process_frame.connect(func() -> void:
+		var texts := ManagerLocator.get_floating_text_manager()
+		if texts:
+			for label: Label in texts.find_children("*", "Label", true, false):
+				report["relic_text"] = report.get("relic_text", false) or label.text == "-1 Brasas")
 	node_added.connect(func(node: Node) -> void: projectiles_seen += 1 if node is Projectile else 0)
 	await process_frame
 	root.add_child((load("res://scenes/Main.tscn") as PackedScene).instantiate())
@@ -70,6 +75,12 @@ func _initialize() -> void:
 	report["fog_hero_zone_after"] = _hero(report.own_hero).current_zone_id
 	report["refusals"] = refusals
 	await _wait(func() -> bool: return _sync().hash_checks >= 1, "a hash check")
+	# reliquia-50: the host's Relic was hit. Its text may be gone by now: relic_text is caught in _process.
+	await _wait(func() -> bool: return main2d.relic.embers_lost > 0, "a hit on the Relic")
+	report["relic_lost"] = main2d.relic.embers_lost
+	report["relic_embers"] = ManagerLocator.get_resource_manager().get_resource("embers")
+	report["relic_cracks"] = main2d.relic.crack_stage()
+	report["relic_cracks_drawn"] = main2d.relic.cracks.filter(func(c: Line2D) -> bool: return c.visible).size()
 	# heroes-48: the host's Calabacero shoots and its Ballesta turns: both must show up here.
 	await _wait(func() -> bool:
 		for node in get_nodes_in_group("enemies"):

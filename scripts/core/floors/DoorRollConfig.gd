@@ -19,7 +19,7 @@ class_name DoorRollConfig
 @export var extra_enemies_per_floor: float = 0.34
 ## reliquia-50: a wave is worth count x the floor's mean strength (FloorConfig.mean_strength) x this. When the rolled
 ## enemies are weaker than that, extras join one by one while they fit, in the room with the least strength.
-@export var strength_budget: float = 1.0
+@export var strength_budget: float = 1.25
 ## Cap of extras per room and wave (0 = no extras); the floor's enemy cap still rules.
 @export var max_extra_per_room: int = 2
 
