@@ -48,6 +48,7 @@ func _test() -> void:
 	_pool(fm, [WEAK, STRONG], [4.0, 1.0])
 	var most := 0
 	var per_room := 0
+	var stacked := false
 	var strong_waves_grew := false
 	for i in 60:
 		_clear(em)
@@ -58,9 +59,12 @@ func _test() -> void:
 		_expect(alive.size() >= 4, "a wave never loses enemies (%d of 4)" % alive.size())
 		for room in rooms:
 			per_room = maxi(per_room, alive.filter(func(e: Enemy) -> bool: return e.current_zone_id == room.zone_id).size())
+		for a: Enemy in alive:
+			stacked = stacked or alive.any(func(b: Enemy) -> bool: return a != b and a.global_position.distance_to(b.global_position) < 20.0)
 		if alive.slice(0, 4).all(func(e: Enemy) -> bool: return e.type == STRONG) and alive.size() > 4:
 			strong_waves_grew = true
 	print("wave of 4 in 2 rooms: up to %d enemies, %d in one room" % [most, per_room])
+	_expect(not stacked, "two enemies of a wave were born on the same spot")
 	_expect(most > 4, "a wave of weak enemies must bring more than 4 (%d)" % most)
 	_expect(not strong_waves_grew, "a wave of strong enemies must not grow")
 	var roll: DoorRollConfig = fm.config.door_roll

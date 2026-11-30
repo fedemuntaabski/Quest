@@ -17,6 +17,6 @@ slot = 1
 rarity = 2
 modifiers = {
 "armor": 1,
-"hp": 6
+"hp": 3
 }
 allowed_heroes = Array[String](["cleric"])

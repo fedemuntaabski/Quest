@@ -42,3 +42,10 @@ Arriba a la izquierda: rótulo del piso + `ObjectivePanel` + `HelpCard`. Arriba 
 - `tests/test_menu_estetica.gd`: placas y marcadores en el menú y subpantallas, marcos, mapeo *cover* del fondo, tamaño de fuente, marcador fuera de `get_children()`, foco enciende/apaga el marcador, RNG intacto.
 - `tests/tools/shot_barrido.gd` (capturas 720p / 1080p / texto ×1,5; espera en tiempo real porque guardar un PNG de 1080p puede tardar casi un segundo).
 - `tests/tools/recorrido_menu.gd`: ventana real, clics y teclas de verdad por todo el menú hasta Salir (respalda y restaura `user://slot_*`).
+
+## Equipo y Bestiario (reliquia-49/50)
+
+- **Ficha, espacios:** un espacio vacío muestra el ícono apagado de su tipo y un marco de color por tipo (`ItemData.SLOT_COLORS`: rojo arma, azul armadura, violeta talismán, verde consumible). En la Mochila, lo que el héroe no puede llevar se ve apagado y dice por qué (`EquipmentSection`, `test_inventario_claro`).
+- **Bestiario:** se abre desde la pausa también en partida (`BestiaryPanel`). Pestañas **Enemigos** (dice a qué va cada uno) y **Objetos** (los encontrados con sus datos; los demás, silueta y «???»).
+- **Reliquia:** barra sobre la gema (dorada; roja con 3 grietas) y «-1 Brasa» encima.
+- Capturas: `tests/tools/shot_reliquia.gd -- <dir> 1080`.

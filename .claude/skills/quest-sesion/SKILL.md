@@ -29,7 +29,7 @@ Un /goal trae solo el tema, los pasos y los criterios de cierre; el resto está 
 
 ## Durante
 
-- **Un test:** `tools/run_tests.sh <filtro>` (p. ej. `balance`). **La suite:** `tools/run_tests.sh` (73 tests, de a 6, ~2,5 min; la salida termina en `N test(s), M fallo(s)`). `--reindex` tras un `class_name` nuevo. Godot sale de `QUEST_GODOT` (`.claude/settings.json`).
+- **Un test:** `tools/run_tests.sh <filtro>` (p. ej. `balance`). **La suite:** `tools/run_tests.sh` (79 tests, de a 6, ~2,8 min; la salida termina en `N test(s), M fallo(s)`). `--reindex` tras un `class_name` nuevo. Godot sale de `QUEST_GODOT` (`.claude/settings.json`).
 - **Test antes del cambio:** escribir o ajustar el test primero, correrlo y dejar el `FAIL` visible en la salida; después del cambio, el mismo comando con `OK`. Sin ese par no cuenta como probado.
 - **Capturas (ventana real, no `--headless`):**
   - `shot_barrido.gd -- capturas/<sesión>/<dir>` (720, 1080, 1080x15) cuando cambia algo de un menú, el HUD, un texto visible o el tamaño de letra. Antes y después.

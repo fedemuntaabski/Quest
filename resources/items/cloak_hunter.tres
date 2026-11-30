@@ -17,6 +17,6 @@ slot = 1
 rarity = 1
 modifiers = {
 "attack_range": 15.0,
-"hp": 6
+"hp": 8
 }
 allowed_heroes = Array[String](["ranger", "rogue"])

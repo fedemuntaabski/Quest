@@ -12,7 +12,7 @@ const FADE_SEC := 0.6
 const HELP := {
 	"controles": ["Cómo se juega", "Clic izquierdo: elegí un héroe o abrí una puerta de su sala.\nClic derecho: mové a los elegidos a otra sala.\n%s: todos los controles."],
 	"sala_oscura": ["Sala oscura", "De las salas oscuras salen enemigos. Clic central sobre la sala para encenderla con Brasas: deja de generarlos y abre huecos para construir obras."],
-	"reliquia": ["La Reliquia arde", "Vive de las Brasas del grupo: cada golpe que recibe quita algunas y, si un golpe se lleva la última, termina la partida. Defendela, y guardá Brasas antes de encender otra sala."],
+	"reliquia": ["La Reliquia arde", "Vive de las Brasas del grupo: cada golpe que recibe quita una y, si un golpe se lleva la última, termina la partida. Defendela, y guardá Brasas antes de encender otra sala."],
 	"heroe_caido": ["Héroe caído", "Para reanimarlo hace falta un aliado en su sala y Comida: clic en el cuerpo o en Reanimar. Si bajás de piso sin reanimarlo, se pierde. Si caen todos, termina la partida."],
 }
 

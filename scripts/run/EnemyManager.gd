@@ -8,6 +8,10 @@ const ENEMY_SCENE := preload("res://scenes/entities/Enemy.tscn")
 ## Used when there is no FloorManager / no pool (standalone scenes, tests).
 const FALLBACK_TYPE: EnemyType = preload("res://resources/enemies/goblin.tres")
 
+## Spots of _spawn_spot and the room (px) an enemy needs on them.
+const SPAWN_SPOTS := 8
+const SPAWN_GAP := 20.0
+
 signal invasion_triggered(spawn_rooms: Array[RoomZone], enemy_count: int)
 ## Telegraph: enemies just spawned in these zones (source = "door" | "wave"). HUD
 ## text/sound and the minimap alert listen to this, not to invasion_triggered.
@@ -138,38 +142,76 @@ func _on_turn_advanced(current_turn: int) -> void:
 
 
 func _on_invasion_triggered(spawn_rooms: Array[RoomZone], enemy_count: int) -> void:
-	if spawn_rooms.is_empty():
-		return
-	var zones: Array[String] = []
-	for i in range(enemy_count):
-		var room := spawn_rooms.pick_random() as RoomZone
-		QuestLogger.debug(QuestLogger.Category.ENEMY, "INVASIÓN: Spawneando enemigo en la sala %s" % room.room_id)
-		if _spawn_enemy(room.zone_id, room.center_position) and not zones.has(room.zone_id):
-			zones.append(room.zone_id)
-	if not zones.is_empty():
-		enemies_appeared.emit(zones, enemy_count, "door")
+	_spawn_group(spawn_rooms, enemy_count, "door")
 
 
-## Extraction wave: `count` enemies, each in a random dark room (rooms may repeat);
-## stops at the floor's cap. Returns how many spawned.
+## Extraction wave: `count` enemies (plus the extras of _spawn_group), each in a random dark room (rooms
+## may repeat); stops at the floor's cap. Returns how many spawned.
 func spawn_wave(count: int) -> int:
 	if room_manager == null:
 		return 0
-	var rooms := get_spawn_rooms()
+	return _spawn_group(get_spawn_rooms(), count, "wave")
+
+
+## `count` enemies in random `rooms`, then (reliquia-50) extras while the group is weaker than
+## DoorRollConfig.strength_budget x count x the floor's mean: one at a time, each in the room with the least
+## strength, up to max_extra_per_room there and the floor's cap. Returns how many spawned.
+func _spawn_group(rooms: Array[RoomZone], count: int, source: String) -> int:
 	if rooms.is_empty():
 		return 0
 	var zones: Array[String] = []
 	var spawned := 0
+	var strength := 0.0
 	for i in range(count):
 		var room := rooms.pick_random() as RoomZone
-		if _spawn_enemy(room.zone_id, room.center_position) == null:
+		var enemy := _spawn_enemy(room.zone_id, _spawn_spot(room))
+		if enemy == null:
 			break
 		spawned += 1
+		strength += enemy.type.strength()
 		if not zones.has(room.zone_id):
 			zones.append(room.zone_id)
+	if spawned == count and spawned > 0 and floor_manager:
+		var roll := _door_roll()
+		var budget := roll.strength_budget * count * floor_manager.config.mean_strength(floor_manager.floor_index)
+		var extras := {}
+		while true:
+			var open := rooms.filter(func(r: RoomZone) -> bool: return int(extras.get(r.zone_id, 0)) < roll.max_extra_per_room)
+			if open.is_empty():
+				break
+			var room: RoomZone = open[0]
+			for r: RoomZone in open:
+				if _room_strength(r.zone_id) < _room_strength(room.zone_id):
+					room = r
+			var type := _roll_type(room.zone_id)
+			if strength + type.strength() > budget + 0.001 or _spawn_enemy(room.zone_id, _spawn_spot(room), type, false, true) == null:
+				break
+			extras[room.zone_id] = int(extras.get(room.zone_id, 0)) + 1
+			spawned += 1
+			strength += type.strength()
+			if not zones.has(room.zone_id):
+				zones.append(room.zone_id)
 	if spawned > 0:
-		enemies_appeared.emit(zones, spawned, "wave")
+		enemies_appeared.emit(zones, spawned, source)
 	return spawned
+
+
+## A free place on the ring around the room's centre (heroes' ring radius): a group never stacks on one point.
+func _spawn_spot(room: RoomZone) -> Vector2:
+	var here := _enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.current_zone_id == room.zone_id)
+	var best := room.center_position
+	for i in SPAWN_SPOTS:
+		var spot := room.center_position + Vector2.from_angle(TAU * i / SPAWN_SPOTS) * Enemy.RING_RADIUS
+		if here.all(func(e: Enemy) -> bool: return e.global_position.distance_to(spot) >= SPAWN_GAP):
+			return spot
+		best = spot
+	return best
+
+
+## Strength of the enemies standing in `zone_id` now.
+func _room_strength(zone_id: String) -> float:
+	return _enemies.reduce(func(acc: float, e: Variant) -> float:
+		return acc + (e.type.strength() if is_instance_valid(e) and e.type and e.current_zone_id == zone_id else 0.0), 0.0)
 
 
 ## coop-12 (client): a puppet of a host enemy (no AI, no hitbox), keyed by `slot`.
@@ -213,8 +255,8 @@ func _door_roll() -> DoorRollConfig:
 
 
 ## Null when the floor's simultaneous cap is reached (`ignore_cap`: bosses).
-## `forced_type` skips the role/pool roll (bosses, summons).
-func _spawn_enemy(zone_id: String, world_position: Vector2, forced_type: EnemyType = null, ignore_cap: bool = false) -> Enemy:
+## `forced_type` skips the role/pool roll (bosses, summons) and, unless `room_rule`, the room type's multipliers.
+func _spawn_enemy(zone_id: String, world_position: Vector2, forced_type: EnemyType = null, ignore_cap: bool = false, room_rule: bool = false) -> Enemy:
 	if not Net.is_authority():  # coop-12: a client mirrors the host, never mutates
 		return null
 	if floor_manager and not ignore_cap and alive_count() >= floor_manager.max_enemies():
@@ -229,7 +271,7 @@ func _spawn_enemy(zone_id: String, world_position: Vector2, forced_type: EnemyTy
 	var is_boss := type != null and type.is_boss
 	var hp_mult: float = floor_manager.enemy_hp_multiplier(is_boss) if floor_manager else 1.0
 	var dmg_mult: float = floor_manager.enemy_damage_multiplier(is_boss) if floor_manager else 1.0
-	var rule := _room_rule(zone_id) if forced_type == null else null  # Elite rooms: tougher enemies
+	var rule := _room_rule(zone_id) if forced_type == null or room_rule else null  # Elite rooms: tougher enemies
 	if rule:
 		hp_mult *= rule.enemy_hp_mult
 		dmg_mult *= rule.enemy_damage_mult

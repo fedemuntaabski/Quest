@@ -179,3 +179,16 @@ Desde `session/heroes-48` (PR #10). Versión 1.14. **Cortada a pedido del dueño
 - **Suite:** 78 tests, 1 fallo (`test_reliquia_brasas`, por los números sin elegir), 170 s; `test_balance` y `test_net_sync` OK. Una corrida previa dio 5 fallos, arreglados (ver tests ajustados; `relic_full_embers` 30 → 40 porque 3 saqueadores la rompían en 5 s y el mínimo de `test_balance` es 6).
 - **No hecho:** capturas de después (ficha, Bestiario, Objetos, Reliquia golpeada), tabla de después de `sweep.gd`, §3 de PERSONAJES y ECONOMIA.
 - **No visto en ventana real:** todo salvo los pasillos (`shot_pasillos`) y los íconos (montaje).
+
+## reliquia-50 (session/reliquia-50)
+
+Desde `session/reliquia-49` (PR #11). Versión 1.15. Cierra lo que quedó de reliquia-49.
+- **Brasas:** A, B, C y D repetidas en el mismo estado (16 barridos de 200, con y sin `role_ratio`). El dueño eligió **D**: 1 Brasa por golpe, entera con 40, 8 por sala, 4 por cofre, la extracción no quita (`Relic.take_damage`). `test_reliquia_brasas` FAIL (4) → OK. Difícil y co-op ya no cambian cuánto quita un golpe: se ajustó `test_difficulty_curve` y la descripción de Difícil (ya no dice «una Reliquia más frágil»).
+- **Más enemigos por sala:** `EnemyType.strength`, `FloorConfig.mean_strength`, `EnemyManager._spawn_group` (puerta y extracción) y `BalanceSim._roll_wave`; `enemies_appeared` dice los que aparecieron. `test_grupos_por_sala` (salió de tests/pendientes) FAIL (3) → OK. Intensidades 1,0 / 1,25 / 1,5 medidas; el dueño eligió **1,25**. La captura mostró la oleada encimada en un punto: ahora nace en anillo (`_spawn_spot`, FAIL → OK en el mismo test).
+- **Objetos:** Carcaj, Capa y Hábito; `test_equipo_efectos` con 3 asserts nuevos FAIL → OK.
+- **Co-op y guardado:** `test_net_sync` (golpe del host: 1 Brasa, 2 grietas y «-1 Brasa» en el cliente) y `test_run_save` (partida de 1.13 con 0 y con 33 Brasas). Pasaron a la primera: no hubo FAIL previo, son cobertura nueva.
+- **Capturas** (`shot_reliquia.gd` nuevo, miradas): ficha, Bestiario y Objetos desde la pausa, Reliquia golpeada, sala con 6 de una oleada de 4. Corregido por lo visto: la barra tapaba a los héroes y «-1 Brasas» era rojo sobre rojo. `shot_barrido` 108 de 108 y `shot_mazmorra` 6 de 6 contra reliquia-49/antes: solo cambian mapa (semilla al azar), espacios con ícono, barra y versión. Del barrido se miraron 11 pares; el resto, por diferencia de píxeles.
+- **Tests sin extras:** `test_extraction_phases`, `test_audio` y `test_audio_net` fijan `max_extra_per_room` 0 porque cuentan enemigos exactos.
+- **Docs:** `BALANCE.md` recortado (tablas viejas a la historia). Suite: 79 tests, 0 fallos, 169 s; `test_balance` OK.
+- **Justo en el borde:** Normal pares 38 en el piso 5 (mínimo 38).
+- **No visto en ventana real:** nada se jugó a mano; co-op solo por test.

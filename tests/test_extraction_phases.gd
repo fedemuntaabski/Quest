@@ -64,6 +64,7 @@ func _live_main2d() -> Node:
 
 func _test_live() -> void:
 	var main2d := await _live_main2d()
+	main2d.floor_manager.config.door_roll.max_extra_per_room = 0  # wave sizes, not extras (test_grupos_por_sala)
 	var rm: RoomManager = main2d.room_manager
 	var extraction: ExtractionManager = main2d.extraction_manager
 	var enemies: EnemyManager = main2d.enemy_manager

@@ -211,3 +211,7 @@ func _check_rarity_picks(rows: Array[Dictionary]) -> void:
 	_expect(int(weapons_by_rarity.get(ItemData.Rarity.UNCOMMON, 0)) == 1, "uncommon weapons: %d (sword_steel dominated sword_iron)" % int(weapons_by_rarity.get(ItemData.Rarity.UNCOMMON, 0)))
 	_expect(float(power["book_tides"]) >= 0.7 * float(power["book_embers"]), "book_tides %.0f %% vs book_embers %.0f %%" % [power["book_tides"] * 100.0, power["book_embers"] * 100.0])
 	_expect(float(power["armor_steel"]) > 1.1 * float(power["armor_copper"]), "armor_steel %.0f %% vs armor_copper %.0f %%" % [power["armor_steel"] * 100.0, power["armor_copper"] * 100.0])
+	# reliquia-50: class items next to the ones everybody may wear.
+	_expect(float(power["quiver_bone"]) >= 0.9 * float(power["amulet_fang"]), "quiver_bone %.0f %% vs amulet_fang %.0f %%" % [power["quiver_bone"] * 100.0, power["amulet_fang"] * 100.0])
+	_expect(float(power["cloak_hunter"]) >= 0.95 * float(power["armor_iron"]), "cloak_hunter %.0f %% vs armor_iron %.0f %%" % [power["cloak_hunter"] * 100.0, power["armor_iron"] * 100.0])
+	_expect(float(power["habit_blessed"]) < float(power["armor_steel"]), "a Rare habit_blessed %.0f %% vs the Epic armor_steel %.0f %%" % [power["habit_blessed"] * 100.0, power["armor_steel"] * 100.0])
