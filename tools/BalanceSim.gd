@@ -679,7 +679,7 @@ static var _boss_near := BOSS_NEAR_TOWERS
 ## the raiders still up by then and the rest of the wave are fought there (_fight, Relic in play). INF = nobody comes.
 const BOSS_PLAY := {"dodge": 0.5, "dodge_sec": 2.0, "heal": "comida", "rest_first": true, "boss_first": true,
 	"items": true, "free_food": false, "no_doors": 0, "no_extr": 0, "no_boss": 0, "free_levels": false, "players": 0,
-	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": true, "role_ratio": false}
+	"extra_food": 0, "extra_food_from": 2, "extra_food_to": 5, "recruit": 0, "recruit_levels": false, "recruit_cost_mult": 1.0, "full_hp": 0, "research": [], "lab_first": true, "level_lore": -1.0, "relic_left": 0.0, "relic_back_sec": INF, "ember_reserve": 10, "extraction_burns": false, "role_ratio": false}
 const RESEARCH_ORDER: Array[String] = ["defense_rifling", "cartography", "dry_tinder", "workshop_tuning", "workshop_bellows"]
 const RESEARCH_PATH := "res://resources/research/research_config.tres"
 ## juego-30: ResearchEntry.Effect -> summed value of the run being simulated (the "research" what-if).
@@ -961,7 +961,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 			if rng.randf() < clampf(cfg.door_roll.threat_chance(turns, f) * threat_mult, 0.0, cfg.door_roll.max_chance) and int(_play["no_doors"]) != f:
 				var count := mini(scaling.wave(cfg.door_roll.enemy_count(turns, f), players), cap)
 				a["fights"] += 1
-				var wave := _roll_wave(f, count, rng)
+				var wave := _roll_wave(f, count, rng, mini(count, _dark_rooms(obras, revealed)), cap)
 				var fight_room: Dictionary = obras[revealed.keys()[rng.randi_range(0, revealed.size() - 1)]]
 				var fight_relic := []
 				if relic_left:
@@ -1005,7 +1005,7 @@ static func _simulate_run(party: Array, rng: RandomNumberGenerator, acc: Array[D
 		var waves := 0 if int(_play["no_extr"]) == f else 1 + int(walk_sec / cfg.extraction_stage_interval(f, 0))
 		for _w in waves:  # fought on the carrier's way out; raiders hit the carried Relic
 			if _alive(party, hp) and relic[0] > 0.0:
-				_fight(party, levels, hp, _roll_wave(f, mini(scaling.wave(cfg.extraction_wave_size(0), players), cap), rng), f, rng, damage, obras[path[rng.randi_range(0, path.size() - 1)]], tw, relic if _play["extraction_burns"] else [], res)
+				_fight(party, levels, hp, _roll_wave(f, mini(scaling.wave(cfg.extraction_wave_size(0), players), cap), rng, _dark_rooms(obras, revealed), cap), f, rng, damage, obras[path[rng.randi_range(0, path.size() - 1)]], tw, relic if _play["extraction_burns"] else [], res)
 				_revive_downed(party, levels, hp, res, f)
 		a["dmg_extr"] += (damage[0] - phase_start) / maxf(max_total, 1.0)
 		if died == "" and relic[0] <= 0.0:
@@ -1375,18 +1375,37 @@ static func _alive(party: Array, hp: Dictionary) -> bool:
 	return party.any(func(id: String) -> bool: return hp[id] > 0.0)
 
 
-static func _roll_wave(f: int, count: int, rng: RandomNumberGenerator) -> Array[EnemyType]:
-	var pool := floor_config().enemy_pool(f)
+## Revealed rooms without light: where the game spawns (blocked room types not counted). At least 1.
+static func _dark_rooms(obras: Dictionary, revealed: Dictionary) -> int:
+	return maxi(1, revealed.keys().filter(func(id: String) -> bool: return not obras[id]["lit"]).size())
+
+
+## `count` rolled types, plus the extras of EnemyManager._spawn_group (reliquia-50): while the wave is weaker than its
+## budget, up to max_extra_per_room in each of `rooms` and `cap` in all.
+static func _roll_wave(f: int, count: int, rng: RandomNumberGenerator, rooms: int = 0, cap: int = 0) -> Array[EnemyType]:
+	var cfg := floor_config()
+	var pool := cfg.enemy_pool(f)
 	var out: Array[EnemyType] = []
+	var strength := 0.0
 	for i in count:
-		var t: EnemyType = null
-		if pool and _play["role_ratio"]:
-			t = pool.roll(rng, EnemyType.Role.RAIDER if rng.randf() < floor_config().raider_ratio(f) else EnemyType.Role.HUNTER)
-		elif pool:
-			t = pool.roll(rng)
+		var t := _roll_type(pool, f, rng)
 		if t:
 			out.append(t)
+			strength += t.strength()
+	var budget := cfg.door_roll.strength_budget * count * cfg.mean_strength(f, _play["role_ratio"])
+	for i in mini(rooms * cfg.door_roll.max_extra_per_room, cap - out.size()):
+		var t := _roll_type(pool, f, rng)
+		if t == null or strength + t.strength() > budget + 0.001:
+			break
+		out.append(t)
+		strength += t.strength()
 	return out
+
+
+static func _roll_type(pool: EnemyPool, f: int, rng: RandomNumberGenerator) -> EnemyType:
+	if pool and _play["role_ratio"]:
+		return pool.roll(rng, EnemyType.Role.RAIDER if rng.randf() < floor_config().raider_ratio(f) else EnemyType.Role.HUNTER)
+	return pool.roll(rng) if pool else null
 
 
 ## Round-robin over the living heroes; one that falls hands its unkilled enemies on. `room` = where it

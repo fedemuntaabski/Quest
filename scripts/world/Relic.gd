@@ -35,7 +35,7 @@ const BAR_SIZE := Vector2(44, 6)
 const BAR_OFFSET := Vector2(-22, 22)
 
 ## Brasas that make it whole: cracks and bar are measured against it (FloorConfig.relic_full_embers).
-var full_embers: int = 30
+var full_embers: int = 40
 ## Brasas its hits have burnt this floor (RunState: the client replays the difference).
 var embers_lost: int = 0
 ## Tests: hits are felt but cost nothing.
@@ -96,6 +96,9 @@ func take_damage(amount: int) -> void:
 	if broken or amount <= 0:
 		return
 	var resources := ManagerLocator.get_resource_manager()
+	var extraction := ManagerLocator.get_extraction_manager()
+	if extraction and extraction.current_phase == ExtractionManager.Phase.EXTRACTION:
+		return  # reliquia-50: carried to the exit, its Brasas are safe
 	if immune or resources == null:
 		show_hit(0)
 		return

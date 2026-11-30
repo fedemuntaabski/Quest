@@ -93,3 +93,11 @@ enum Special { NONE, RANGED, HEALER }
 
 func get_target_profile() -> TargetProfile:
 	return target_profile if target_profile else TargetProfile.derive(role, behavior)
+
+
+## reliquia-50: how hard it is to face, HP x damage of one hit (its shot if it shoots), without floor multipliers.
+## load(): this Resource doesn't depend on Enemy at parse time (see `behavior`).
+func strength() -> float:
+	var enemy: GDScript = load("res://scripts/entities/Enemy.gd")
+	var hit: int = shot_damage if special == Special.RANGED else int(enemy.resolved_contact_damage(self))
+	return maxf(enemy.resolved_hp(self) * hp_mult * hit * damage_mult, 0.1)

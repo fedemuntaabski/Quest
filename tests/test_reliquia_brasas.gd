@@ -89,6 +89,16 @@ func _test() -> void:
 	_expect(res.get_resource("embers") > 10, "a chest pays Brasas (%d)" % (res.get_resource("embers") - 10))
 	root.get_node("PartyInventory").reset()
 
+	# reliquia-50 (variant D, the owner's pick): 1 Brasa per hit whatever the damage, and none during the extraction.
+	res.reset_resources(0, 0, 0, 100)
+	relic.take_damage(25)
+	_expect(res.get_resource("embers") == 99, "a hit takes exactly 1 Brasa (%d left of 100)" % res.get_resource("embers"))
+	_expect(relic.full_embers == 40 and cfg.discovery_embers(1) == 8 and cfg.chest_embers == 4, "D: whole with 40, 8 per room, 4 per chest (%d / %d / %d)" % [relic.full_embers, cfg.discovery_embers(1), cfg.chest_embers])
+	main2d.extraction_manager.current_phase = ExtractionManager.Phase.EXTRACTION
+	relic.take_damage(25)
+	_expect(res.get_resource("embers") == 99, "the extraction takes no Brasas (%d left of 99)" % res.get_resource("embers"))
+	main2d.extraction_manager.current_phase = ExtractionManager.Phase.EXPLORATION
+
 	# A hit that takes the last Brasa loses the run.
 	res.reset_resources(0, 0, 0, 1)
 	_expect(main2d.game_state_manager.is_active(), "still playing with 1 Brasa")

@@ -80,12 +80,13 @@ class_name FloorConfig
 @export_group("Relic")
 ## reliquia-49: the Relic's life is the party's Brasas. Brasas that make it whole (cracks and bar).
 @export var relic_full_embers: int = 40
-## Brasas a hit takes per point of damage_vs_relic (after floor and type multipliers), at least 1.
-@export var relic_embers_per_damage: float = 0.25
+## Brasas a hit takes per point of damage_vs_relic (after floor and type multipliers), at least 1
+## (0 = always 1, the owner's pick in reliquia-50). No hit takes any during the extraction (Relic.take_damage).
+@export var relic_embers_per_damage: float = 0.0
 ## Cap of Brasas per hit (0 = none).
-@export var relic_max_embers_per_hit: int = 0
+@export var relic_max_embers_per_hit: int = 1
 ## Brasas in every chest.
-@export var chest_embers: int = 2
+@export var chest_embers: int = 4
 ## Speed of the hero carrying the Relic (0.85 = 15 % slower).
 @export_range(0.1, 1.0) var carrier_speed_mult: float = 0.85
 
@@ -215,6 +216,17 @@ func loot_chance(type: RoomData.RoomType) -> float:
 		return 0.0
 	var rule := get_room_type_rule(type)
 	return rule.loot_chance if rule else default_loot_chance
+
+
+## Mean EnemyType.strength() of what spawns on `floor_index`: the pool's weights within each role, the roles by
+## raider_ratio (a role the pool lacks = the whole pool). `by_role` false = the pool's weights alone (BalanceSim).
+func mean_strength(floor_index: int, by_role: bool = true) -> float:
+	var pool := enemy_pool(floor_index)
+	if pool == null:
+		return 0.0
+	if not by_role:
+		return pool.mean_strength()
+	return lerpf(pool.mean_strength(EnemyType.Role.HUNTER), pool.mean_strength(EnemyType.Role.RAIDER), raider_ratio(floor_index))
 
 
 ## Embers a door that reveals a room pays (DoorRollConfig "Reward").
