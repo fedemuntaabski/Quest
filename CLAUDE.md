@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repo. **Current state only.** Per-session history lives in `docs/archive/SESSIONS.md` (append new session blocks there, not here); `CHANGELOG.md` has the short player-facing list.
+Guidance for Claude Code in this repo. **Current state only.** Per-session history: `docs/archive/SESSIONS.md` (append there, not here); `CHANGELOG.md` = player-facing list.
 
 ## Keeping this file lean
 
@@ -30,7 +30,7 @@ godot --headless --path . --script res://tests/test_<area>.gd   # one test
 python -m gdtoolkit.parser <files.gd>                           # gdparse (not on PATH)
 ```
 
-Godot on the dev machine: `QUEST_GODOT` (`.claude/settings.json`; `run_tests.sh` reads it). Session ritual and /goal template: skill `quest-sesion`.
+Godot: `QUEST_GODOT` (`.claude/settings.json`). Session ritual: skill `quest-sesion`.
 
 Tests: `extends SceneTree` scripts (exit 0/1), one `tests/test_*.gd` per area, one process each via `tests/run_all.gd` (logs in `user://test_logs`; 0 tests run = failure; parallel, so each test that saves uses its own `SLOT`). `tests/support/ErrorProbe.gd` collects engine ERROR/WARNING. `tests/tools/` = real-window screenshots (`shot_*.gd`; `shot_barrido.gd` = every menu/HUD piece, `shot_mazmorra.gd` = maps, `recorrido_menu.gd` = real clicks), benches, net probes, `sweep.gd` (BalanceSim sweep), `soak_runs.gd` (seeds × 5 floors with save/continue). Pause-tree/flow tests boot the real `Main`.
 
