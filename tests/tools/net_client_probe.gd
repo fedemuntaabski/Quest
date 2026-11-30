@@ -35,7 +35,7 @@ func _initialize() -> void:
 		var texts := ManagerLocator.get_floating_text_manager()
 		if texts:
 			for label: Label in texts.find_children("*", "Label", true, false):
-				report["relic_text"] = report.get("relic_text", false) or label.text == "-1 Brasas")
+				report["relic_text"] = report.get("relic_text", false) or label.text == "-1 Brasa")
 	node_added.connect(func(node: Node) -> void: projectiles_seen += 1 if node is Projectile else 0)
 	await process_frame
 	root.add_child((load("res://scenes/Main.tscn") as PackedScene).instantiate())

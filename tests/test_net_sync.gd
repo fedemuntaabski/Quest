@@ -82,7 +82,7 @@ func _host_side() -> void:
 			hero = h
 	await _wait(func() -> bool: return hero.current_zone_id != start, "host moved the client's hero")
 	await _wait(func() -> bool: return not net.pings.is_empty(), "a ping round trip measured")
-	# reliquia-50: the host's Relic is hit with 21 Brasas left: 1 less, the cracks and the "-1 Brasas" on the client.
+	# reliquia-50: the host's Relic is hit with 21 Brasas left: 1 less, the cracks and the "-1 Brasa" on the client.
 	var res := ManagerLocator.get_resource_manager() as ResourceManager
 	res.add_resource("embers", 21 - res.get_resource("embers"))
 	main2d.relic.take_damage(4)
@@ -147,7 +147,7 @@ func _check_report(path: String) -> void:
 		_expect(report.get("fog_hero_zone_after") == report.get("fog_hero_zone_before"), "the refused fog move still moved the hero")
 	_expect(int(report.get("relic_lost", 0)) == 1 and int(report.get("relic_embers", 0)) == 20, "the client's Relic lost 1 Brasa (lost %s, %s left)" % [report.get("relic_lost"), report.get("relic_embers")])
 	_expect(int(report.get("relic_cracks", 0)) == 2 and int(report.get("relic_cracks_drawn", 0)) == 2, "the client draws the cracks (%s, %s drawn)" % [report.get("relic_cracks"), report.get("relic_cracks_drawn")])
-	_expect(report.get("relic_text", false), "the client floats '-1 Brasas'")
+	_expect(report.get("relic_text", false), "the client floats '-1 Brasa'")
 	_expect(report.get("pumpkin_puppet", false), "the client sees the host's Calabacero")
 	_expect(int(report.get("projectiles_seen", 0)) > 0, "the client sees its shot fly")
 	_expect(report.get("aim_seen", false), "the client sees the Ballesta turn to its target")

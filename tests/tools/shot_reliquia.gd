@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## reliquia-50: shots in a real window (NOT --headless) of what reliquia-49/50 changed: the hero sheet with empty slots
-## and a dimmed item in the Mochila, the Relic hit (bar, cracks, "-1 Brasas"), a wave with extras, and the Bestiary
+## and a dimmed item in the Mochila, the Relic hit (bar, cracks, "-1 Brasa"), a wave with extras, and the Bestiary
 ## opened from the pause menu (Enemigos and Objetos).
 ##   godot --path . --script res://tests/tools/shot_reliquia.gd -- <out_dir> [720|1080]
 
@@ -41,7 +41,7 @@ func _initialize() -> void:
 	await _shot("reliquia_entera")
 	res.add_resource("embers", 11 - res.get_resource("embers"))
 	relic.take_damage(4)
-	await _frames(6)
+	await _frames(2)
 	await _shot("reliquia_golpeada", 0)
 
 	for group in rm.get_group_ids():
@@ -61,10 +61,12 @@ func _initialize() -> void:
 		if em.get_enemies().size() >= 6:
 			break
 	for enemy: Enemy in em.get_enemies():
-		enemy.ai_timer.stop()
+		enemy.current_hp = 99999
+	for hero: Player in main2d.heroes:
+		hero.set_zone(rooms[0].zone_id, rm.get_center(rooms[0].zone_id), main2d.floor_layer)
 	print("wave of 4: %d enemies in %s: %s" % [em.get_enemies().size(), rooms[0].zone_id, em.get_enemies().map(func(e: Enemy) -> String: return e.type.id)])
 	_look(main2d, rooms[0].zone_id, 1.5)
-	await _shot("sala_mas_enemigos")
+	await _shot("sala_mas_enemigos", 90)
 
 	for id: String in ["axe_orc", "cloak_hunter", "symbol_sun"]:
 		inv.add_item(ItemCatalog.find(id))

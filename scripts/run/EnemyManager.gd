@@ -8,6 +8,10 @@ const ENEMY_SCENE := preload("res://scenes/entities/Enemy.tscn")
 ## Used when there is no FloorManager / no pool (standalone scenes, tests).
 const FALLBACK_TYPE: EnemyType = preload("res://resources/enemies/goblin.tres")
 
+## Spots of _spawn_spot and the room (px) an enemy needs on them.
+const SPAWN_SPOTS := 8
+const SPAWN_GAP := 20.0
+
 signal invasion_triggered(spawn_rooms: Array[RoomZone], enemy_count: int)
 ## Telegraph: enemies just spawned in these zones (source = "door" | "wave"). HUD
 ## text/sound and the minimap alert listen to this, not to invasion_triggered.
@@ -160,7 +164,7 @@ func _spawn_group(rooms: Array[RoomZone], count: int, source: String) -> int:
 	var strength := 0.0
 	for i in range(count):
 		var room := rooms.pick_random() as RoomZone
-		var enemy := _spawn_enemy(room.zone_id, room.center_position)
+		var enemy := _spawn_enemy(room.zone_id, _spawn_spot(room))
 		if enemy == null:
 			break
 		spawned += 1
@@ -180,7 +184,7 @@ func _spawn_group(rooms: Array[RoomZone], count: int, source: String) -> int:
 				if _room_strength(r.zone_id) < _room_strength(room.zone_id):
 					room = r
 			var type := _roll_type(room.zone_id)
-			if strength + type.strength() > budget + 0.001 or _spawn_enemy(room.zone_id, room.center_position, type, false, true) == null:
+			if strength + type.strength() > budget + 0.001 or _spawn_enemy(room.zone_id, _spawn_spot(room), type, false, true) == null:
 				break
 			extras[room.zone_id] = int(extras.get(room.zone_id, 0)) + 1
 			spawned += 1
@@ -190,6 +194,18 @@ func _spawn_group(rooms: Array[RoomZone], count: int, source: String) -> int:
 	if spawned > 0:
 		enemies_appeared.emit(zones, spawned, source)
 	return spawned
+
+
+## A free place on the ring around the room's centre (heroes' ring radius): a group never stacks on one point.
+func _spawn_spot(room: RoomZone) -> Vector2:
+	var here := _enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.current_zone_id == room.zone_id)
+	var best := room.center_position
+	for i in SPAWN_SPOTS:
+		var spot := room.center_position + Vector2.from_angle(TAU * i / SPAWN_SPOTS) * Enemy.RING_RADIUS
+		if here.all(func(e: Enemy) -> bool: return e.global_position.distance_to(spot) >= SPAWN_GAP):
+			return spot
+		best = spot
+	return best
 
 
 ## Strength of the enemies standing in `zone_id` now.

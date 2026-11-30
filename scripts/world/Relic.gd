@@ -32,7 +32,9 @@ const CRACK_LINES := [
 ]
 
 const BAR_SIZE := Vector2(44, 6)
-const BAR_OFFSET := Vector2(-22, 22)
+## Above the gem: heroes stand right below it.
+const BAR_TEXT_INTENSITY := 1.3
+const BAR_OFFSET := Vector2(-22, -30)
 
 ## Brasas that make it whole: cracks and bar are measured against it (FloorConfig.relic_full_embers).
 var full_embers: int = 40
@@ -282,7 +284,7 @@ func _play_hit(amount: int) -> void:
 		_flash_material.set_shader_parameter("flash", 1.0)
 		_flash_tween = create_tween().set_ignore_time_scale()
 		_flash_tween.tween_property(_flash_material, "shader_parameter/flash", 0.0, FLASH_SEC)
-	FloatingTextManager.say(get_target_position(), "-%d Brasas" % amount, QuestPalette.BLOOD_LIGHT)
+	FloatingTextManager.say(get_target_position() + Vector2(0, -44), "-%d %s" % [amount, "Brasa" if amount == 1 else "Brasas"], QuestPalette.GOLD_LIGHT, true, BAR_TEXT_INTENSITY)  # over the bar: red on the gem was unreadable
 	var vfx := ManagerLocator.get_vfx_manager()
 	if vfx:
 		vfx.hurt(get_target_position(), amount, full_embers)
