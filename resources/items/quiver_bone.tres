@@ -16,6 +16,6 @@ icon = SubResource("AtlasTexture_a1u7j")
 slot = 3
 rarity = 1
 modifiers = {
-"attack_interval": -0.1
+"attack_interval": -0.2
 }
 allowed_heroes = Array[String](["ranger"])
