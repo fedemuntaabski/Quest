@@ -154,6 +154,41 @@ Cada héroe lleva 1 arma, 1 armadura, 1 talismán y 2 consumibles (`PartyInvento
 | Talismán | grimorio de brasas +2 daño, de mareas −0,3 s (Mago) · †amuleto de colmillo +1 daño · †carcaj de hueso −0,2 s (Ballestero) · †símbolo del sol +6 vida y +1 daño (Clériga) |
 | Consumible | poción de vida +10 · de claridad ×0,3 velocidad 15 s · de furia +50 % daño 20 s · †ración +6 · †elixir del alba +20 · †tónico de guerra +25 % daño 20 s |
 
+Los 30 en el modelo de la tabla final (`BalanceSim` los toma de `LootTable`): fuerza media de los héroes que lo llevan a nivel 0 (`test_equipo_efectos`) y parte de 20.000 sorteos (4.000 por piso).
+
+| Objeto | Espacio | Rareza | Fuerza (daño/s + vida efectiva) | Sale en el modelo |
+|---|---|---|---|---|
+| Espada de bronce | Arma | Común | 34,7 % | 11,9 % |
+| Espada de hierro | Arma | Poco común | 69,4 % | 2,5 % |
+| †Ballesta de caza | Arma | Poco común | 71,7 % | 2,5 % |
+| †Maza del alba | Arma | Poco común | 80,0 % | 2,7 % |
+| Espada de acero | Arma | Raro | 104,2 % | 1,3 % |
+| Hoja de brasa | Arma | Raro | 132,3 % | 1,4 % |
+| Hoja de jade | Arma | Raro | 138,9 % | 1,4 % |
+| †Hacha orca | Arma | Raro | 144,7 % | 1,5 % |
+| Espada dorada | Arma | Épico | 211,7 % | 1,9 % |
+| Coraza de cuero | Armadura | Común | 20,8 % | 11,8 % |
+| Túnica del erudito | Armadura | Poco común | 77,1 % | 2,6 % |
+| Coraza de hierro | Armadura | Poco común | 41,6 % | 2,6 % |
+| †Capa de cazador | Armadura | Poco común | 43,6 % | 2,7 % |
+| †Brigantina | Armadura | Poco común | 33,2 % | 2,5 % |
+| Coraza de cobre | Armadura | Raro | 58,2 % | 1,5 % |
+| †Hábito bendito | Armadura | Raro | 66,7 % | 1,6 % |
+| Coraza de acero | Armadura | Épico | 75,6 % | 2,1 % |
+| Coraza dorada | Armadura | Épico | 85,2 % | 2,0 % |
+| Coraza de jade | Armadura | Legendario | 196,5 % | 2,0 % |
+| Grimorio de brasas | Talismán | Poco común | 66,7 % | 2,3 % |
+| †Carcaj de hueso | Talismán | Poco común | 33,3 % | 2,4 % |
+| †Amuleto de colmillo | Talismán | Poco común | 34,7 % | 2,5 % |
+| Grimorio de mareas | Talismán | Raro | 50,0 % | 1,4 % |
+| †Símbolo del sol | Talismán | Raro | 53,3 % | 1,5 % |
+| Poción de vida | Consumible | | (el modelo no usa consumibles) | 12,0 % |
+| Poción de claridad | Consumible | | (el modelo no usa consumibles) | 2,6 % |
+| Poción de furia | Consumible | | (el modelo no usa consumibles) | 1,4 % |
+| †Ración de viaje | Consumible | | (el modelo no usa consumibles) | 11,4 % |
+| †Elixir del alba | Consumible | | (el modelo no usa consumibles) | 1,5 % |
+| †Tónico de guerra | Consumible | | (el modelo no usa consumibles) | 2,5 % |
+
 ---
 
 ## 2. Enemigos
